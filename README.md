@@ -44,7 +44,7 @@ x86_64 `google_apis_playstore` (and `_ps16k`) images at their latest SDK revisio
 workflow checks this list against Google's repository (see [Workflows](#workflows)). Other image types
 (`google_apis`, `default`) may ship a different kernel; `avd-ksu.py list` shows yours and `patch`
 refuses kernels that are not in the table. Minimum upstream versions: **KernelSU v3.3.0**, **KernelSU-Next v3.4.0**, **FinaSU v1.5.0**,
-**BakaSU v4.2.0-rc3** (and its `main` branch).
+**BakaSU v1.0.0** (BakaSU restarted its version numbers; v4.2.0-rc3 builds still work).
 
 ## Usage
 
@@ -89,7 +89,7 @@ python avd-ksu.py list                                   # AVDs, kernels, ramdis
 # KernelSU (latest release) / KernelSU-Next / FinaSU (pinned versions)
 python avd-ksu.py patch --avd API35-GAPPS --out ksu-API35.img
 python avd-ksu.py patch --avd API35-GAPPS --variant kernelsu-next --version v3.4.2 --out ksun-API35.img
-python avd-ksu.py patch --avd API35-GAPPS --variant finasu --version v1.8.0 --out fina-API35.img
+python avd-ksu.py patch --avd API35-GAPPS --variant finasu --version v2.2.1 --out fina-API35.img
 
 # boot with it (cold boot; a Quick Boot snapshot would restore the old state)
 emulator -avd API35-GAPPS -ramdisk ksu-API35.img -no-snapshot-load
@@ -176,7 +176,7 @@ Double-click it (it lists your AVDs and asks which one; `finasu`, newest release
 variant and version:
 
 ```bat
-check-root.bat Pixel_7 finasu v1.8.0
+check-root.bat Pixel_7 finasu v2.2.1
 ```
 
 It needs Python on `PATH`, `avd-ksu.py` next to it (or one folder up, as in a clone of this
@@ -256,11 +256,11 @@ host binaries). So `finasu` is a first-class variant here: per-AVD modules plus 
 with `avd-ksu.py` exactly like the others.
 
 ```sh
-python avd-ksu.py patch --avd API35-GAPPS --variant finasu --version v1.8.0 --out fina-API35.img
+python avd-ksu.py patch --avd API35-GAPPS --variant finasu --version v2.2.1 --out fina-API35.img
 emulator -avd API35-GAPPS -ramdisk fina-API35.img -no-snapshot-load
 ```
 
-Then install and open the **FinaSU manager APK of the same version** (`v1.8.0`) from FinaSU's
+Then install and open the **FinaSU manager APK of the same version** (`v2.2.1`) from FinaSU's
 [releases](https://github.com/LyraVoid/FinaSU/releases), close the emulator and start it again with the
 same command, and grant root from the manager as usual. On Windows,
 [`scripts/check-root.bat`](#windows-check-rootbat) does the patch, the cold boot and the checks in one
@@ -286,7 +286,10 @@ Notes:
   the FinaSU port of `x86_64-kcfi-icall-trampoline.patch` (see [Patches](#patches)), plus
   [`finasu-x86_64-kcfi-icall-v1.6.patch`](patches/finasu-x86_64-kcfi-icall-v1.6.patch) and
   [`finasu-x86_64-kcfi-icall-v1.8.patch`](patches/finasu-x86_64-kcfi-icall-v1.8.patch) for the
-  call sites FinaSU v1.6 and v1.8 added (each skipped on older versions by its `Skip-Unless:` header). The KernelSU
+  call sites FinaSU v1.6 and v1.8 added (each skipped on older versions by its `Skip-Unless:` header).
+  FinaSU 2.x reorganised those files and added path hiding, so it gets
+  [`finasu-v2-x86_64-kcfi-icall-trampoline.patch`](patches/finasu-v2-x86_64-kcfi-icall-trampoline.patch)
+  (34 call sites) instead; the `Skip-If:` / `Skip-Unless:` headers pick the 1.x or the 2.x set. The KernelSU
   patches in [`patches/`](patches/) target code paths FinaSU has restructured, so they are not used.
   Every target also lists
   [`finasu-preinit-runner-16k-pages.patch`](patches/finasu-preinit-runner-16k-pages.patch), without
@@ -312,14 +315,15 @@ python avd-ksu.py start --avd API35-GAPPS --ramdisk baka-API35.img --cold
 Then install and open the **BakaSU manager attached to the same `bakasu-*` release** (the
 `*-x86_64-release.apk` or the universal APK) and cold-boot again.
 
-Which BakaSU: its last release candidate, **v4.2.0-rc3** (September; the stable v4.1.0 tag has no
-binaries), is months behind its `main` branch, and BakaSU's own README points users at `main` CI builds.
-So releases here are built from `main` too, tagged `bakasu-v<describe>`, e.g.
-`bakasu-v4.2.0-rc3-121-g6a9851e0`, and attach the manager that BakaSU's *Build Manager* CI built from
-that same commit (signed with BakaSU's release key; a newer manager than the module may expect a newer
-kernel interface, so use the attached one). They are pre-releases; `avd-ksu.py` picks the newest
-(`--version v4.2.0-rc3` still gets the rc3 build, whose manager is on BakaSU's release page). The module
-trusts BakaSU's manager key and, with multi-manager support, the official KernelSU manager as well.
+Which BakaSU: BakaSU restarted its version numbers in December 2026 with its first stable release,
+**v1.0.0**, and removed the older tags. Releases here are tagged `bakasu-v1.0.0`; the module and host
+tools are built from that tag, and the manager is BakaSU's own v1.0.0 APK. A commit on `main` can
+still be released (version `main` or a hash): it is tagged `bakasu-v<describe>`, e.g.
+`bakasu-v1.0.0-12-g591cb528`, as a prerelease with the manager that BakaSU's *Build Manager* CI built
+from that same commit (a newer manager than the module may expect a newer kernel interface, so use the
+attached one). `avd-ksu.py` prefers the stable release. The earlier `bakasu-v4.2.0-rc3*` prereleases
+remain for reference. The module trusts BakaSU's manager key and, with multi-manager support, the
+official KernelSU manager as well.
 
 BakaSU's Windows `ksud.exe` is built natively with MSVC: the nightly build cross-compiled with MinGW
 crashed at startup (0xC0000005), so `patch --variant bakasu` failed on Windows before
@@ -331,15 +335,18 @@ BakaSU logs `KernelSU: Initialized with driver version …` when its module load
 
 On the 6.x kernels `bakasu` applies its own port of the kCFI call trampoline:
 [`bakasu-main-x86_64-kcfi-icall-trampoline.patch`](patches/bakasu-main-x86_64-kcfi-icall-trampoline.patch)
-for `main` (23 call sites) or
+for v1.0.0 and `main` (23 call sites), plus
+[`bakasu-x86_64-kcfi-icall-v1.patch`](patches/bakasu-x86_64-kcfi-icall-v1.patch) for the four calls
+v1.0.0 added to its SELinux `setxattr` hook, or
 [`bakasu-x86_64-kcfi-icall-trampoline.patch`](patches/bakasu-x86_64-kcfi-icall-trampoline.patch) for
 rc3 (19); each one's `Skip-Unless:` header picks the source layout it fits. On A13/A14 rc3 uses
-`x86_64-seccomp-skip.patch` / `x86_64-do_syscall_64-fallback.patch` like KernelSU; `main` already has both.
+`x86_64-seccomp-skip.patch` / `x86_64-do_syscall_64-fallback.patch` like KernelSU; v1.0.0 and `main`
+already have both.
 
 ## Releases
 
 Each release corresponds to one upstream version and is tagged `<variant>-<version>`, e.g.
-`kernelsu-v3.3.1`, `kernelsu-next-v3.4.2`, `finasu-v1.8.0`, `bakasu-v4.2.0-rc3-121-g6a9851e0`. Assets:
+`kernelsu-v3.3.2`, `kernelsu-next-v3.4.2`, `finasu-v2.2.1`, `bakasu-v1.0.0`. Assets:
 
 | Asset | Content |
 | :--- | :--- |
@@ -389,16 +396,17 @@ a `Skip-Unless: <file> <regex>` line skips it when `<regex>` does not match (the
 not in that version).
 
 - `x86_64-seccomp-skip.patch` (A13, A14; merged upstream as
-  [tiann/KernelSU#3966](https://github.com/tiann/KernelSU/pull/3966), not in a release yet): the
+  [tiann/KernelSU#3966](https://github.com/tiann/KernelSU/pull/3966), released in v3.3.2): the
   `do_syscall_64` replacement re-read the syscall number even when seccomp had denied the syscall, so
   the syscall ran anyway. This affects upstream v3.3.0 and v3.3.1 on kernels < 5.16.
 - `x86_64-do_syscall_64-fallback.patch` / `x86_64-do_syscall_64-fallback-ksun.patch` (A14 only;
-  merged upstream as [tiann/KernelSU#3963](https://github.com/tiann/KernelSU/pull/3963), not in a
-  release yet): the 6.1.23 AVD kernel has neither `x64_sys_call` nor commit fb13b11d, but upstream
+  merged upstream as [tiann/KernelSU#3963](https://github.com/tiann/KernelSU/pull/3963), released in
+  KernelSU v3.3.2, not in a KernelSU-Next release yet): the 6.1.23 AVD kernel has neither `x64_sys_call` nor commit fb13b11d, but upstream
   only falls back to replacing `do_syscall_64` on kernels < 5.16, so the module loads but its syscall
   hooks never fire. The two files are the upstream commits themselves (tiann `02ffbd44`,
   KernelSU-Next `2d391b91`, which differ in one `CONFIG_X86_X32_ABI` condition), so each is skipped
-  automatically once a release contains it. See
+  automatically once a release contains it. Forks that reworded the fix (BakaSU v1.0.0) are skipped by
+  the `Skip-If:` header. See
   [docs/notes/x86_64-syscall-hook-gap-6.1.md](docs/notes/x86_64-syscall-hook-gap-6.1.md).
 - `x86_64-kcfi-icall-trampoline.patch` (A15, A16, A17; not upstream yet): on 6.2+ x86_64 kernels
   `module_finalize()` rewrites the four bytes after a `41 ba` / `eb 0c` found 14 bytes in front of
@@ -406,12 +414,17 @@ not in that version).
   are arbitrary, and in six places they come from a relocation, so they depend on where the module was
   loaded: in `ksu_hook_execve_common()` an unlucky load (estimated at most 1 in 32768) would corrupt the
   code before the call to the original `execve`. The patch routes every unchecked call through one
-  `noinline __nocfi` trampoline, `ksu_icall8()`, whose call has fixed bytes in front of it.
+  `noinline __nocfi` trampoline, `ksu_icall8()`, whose call has fixed bytes in front of it. Proposed
+  upstream as [tiann/KernelSU#4061](https://github.com/tiann/KernelSU/pull/4061); the file here is
+  that port for KernelSU v3.3.2. KernelSU-Next v3.4.2 uses
+  `x86_64-kcfi-icall-trampoline-ksun.patch`, the same change for its older source layout.
 - `finasu-x86_64-kcfi-icall-trampoline.patch` (`finasu` on A15, A16, A17; not upstream yet): the same
   `ksu_icall8()` trampoline for FinaSU, whose kernel tree is laid out differently. It routes FinaSU's
   23 unchecked calls through it: the syscall-table chaining in `hook/syscall_event_bridge.c` and the
   x86_64 dispatcher, the netisolate wrappers, the kallsyms iterators in `infra/symbol_resolver.c`,
   the SELinux hide hooks, and the NoMount mount-view filter's saved `show` / `open` ops.
+  `finasu-v2-x86_64-kcfi-icall-trampoline.patch` does the same for FinaSU 2.x (34 call sites, its
+  path hiding hooks included).
 - `finasu-preinit-runner-16k-pages.patch` (`finasu`, all targets; not upstream yet): FinaSU embeds a
   small "preinit" runner in `kernelsu.ko` and has init exec it at the switch to second-stage init.
   The runner was linked with the default 4 KB segment alignment, so on 16 KB page-size images
