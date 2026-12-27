@@ -4,6 +4,7 @@ v1.8 resolves cap_capable, audit_log_n_untrustedstring and security_validate_tra
 runtime and calls them from the __nocfi SELinux setxattr hook; route those calls through
 KSU_ICALL (see kernel/infra/icall.h). Older versions call them directly, so it is skipped there.
 
+Skip-If: kernel/feature/path_hide.c ph_inode_permission
 Skip-Unless: kernel/feature/selinux_hide.c cap_capable_fn
 
 diff --git a/kernel/feature/selinux_hide.c b/kernel/feature/selinux_hide.c

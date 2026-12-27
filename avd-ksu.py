@@ -685,7 +685,7 @@ def main():
         p.add_argument("--image-dir", help="system image dir instead of --avd")
         if name == "patch":
             p.add_argument("--variant", choices=VARIANTS, default="kernelsu")
-            p.add_argument("--version", help="upstream version tag, e.g. v3.3.1 (default: latest)")
+            p.add_argument("--version", help="upstream version tag, e.g. v3.3.2 (default: latest)")
             p.add_argument("--out", help="write the patched ramdisk here instead of replacing the SDK one")
             p.add_argument("--allow-shell", action="store_true", help="pass --allow-shell to ksud")
             p.add_argument("--force", action="store_true", help="patch even where root is known not to work")

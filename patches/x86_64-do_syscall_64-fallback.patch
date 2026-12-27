@@ -1,3 +1,7 @@
+Run the whole-do_syscall_64 replacement on every < 6.7 kernel without x64_sys_call (A14 6.1).
+
+Skip-If: kernel/hook/x86_64/syscall_hook.c Patch the whole do_syscall_64 instead when x64_sys_call is not available
+
 --- a/kernel/hook/x86_64/syscall_hook.c
 +++ b/kernel/hook/x86_64/syscall_hook.c
 @@ -215,10 +215,15 @@ static long my_x64_sys_call(const struct pt_regs *regs, unsigned int nr)

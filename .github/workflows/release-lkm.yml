@@ -1,7 +1,7 @@
 name: Release AVD LKMs
 
 # Publishes one GitHub Release per upstream version: tag "<variant>-<version>",
-# e.g. kernelsu-v3.3.1 or kernelsu-next-v3.4.2. avd-ksu.py consumes these releases.
+# e.g. kernelsu-v3.3.2 or kernelsu-next-v3.4.2. avd-ksu.py consumes these releases.
 # kernelsu-next-susfs is a preview built from a branch of a KernelSU-Next fork: the repository
 # variable SUSFS_FORK (owner/repo), default leemikepop/KernelSU-Next. Its version is
 # `git describe` of that commit (e.g. v3.4.2-110-g2eed7e95) and its release is always a prerelease.

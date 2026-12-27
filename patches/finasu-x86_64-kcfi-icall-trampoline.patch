@@ -1,3 +1,7 @@
+FinaSU 1.x only (2.x uses finasu-v2-x86_64-kcfi-icall-trampoline.patch).
+
+Skip-If: kernel/feature/path_hide.c ph_inode_permission
+
 diff --git a/kernel/Kbuild b/kernel/Kbuild
 index f4fa71a..28c5752 100644
 --- a/kernel/Kbuild

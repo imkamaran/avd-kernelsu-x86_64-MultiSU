@@ -97,13 +97,14 @@
           "x86_64-kcfi-icall-trampoline.patch"
         ],
         "kernelsu-next": [
-          "x86_64-kcfi-icall-trampoline.patch"
+          "x86_64-kcfi-icall-trampoline-ksun.patch"
         ],
         "kernelsu-next-susfs": [],
         "finasu": [
           "finasu-x86_64-kcfi-icall-trampoline.patch",
           "finasu-x86_64-kcfi-icall-v1.6.patch",
           "finasu-x86_64-kcfi-icall-v1.8.patch",
+          "finasu-v2-x86_64-kcfi-icall-trampoline.patch",
           "finasu-preinit-runner-16k-pages.patch"
         ],
         "bakasu": [
@@ -125,13 +126,14 @@
           "x86_64-kcfi-icall-trampoline.patch"
         ],
         "kernelsu-next": [
-          "x86_64-kcfi-icall-trampoline.patch"
+          "x86_64-kcfi-icall-trampoline-ksun.patch"
         ],
         "kernelsu-next-susfs": [],
         "finasu": [
           "finasu-x86_64-kcfi-icall-trampoline.patch",
           "finasu-x86_64-kcfi-icall-v1.6.patch",
           "finasu-x86_64-kcfi-icall-v1.8.patch",
+          "finasu-v2-x86_64-kcfi-icall-trampoline.patch",
           "finasu-preinit-runner-16k-pages.patch"
         ],
         "bakasu": [
@@ -153,13 +155,14 @@
           "x86_64-kcfi-icall-trampoline.patch"
         ],
         "kernelsu-next": [
-          "x86_64-kcfi-icall-trampoline.patch"
+          "x86_64-kcfi-icall-trampoline-ksun.patch"
         ],
         "kernelsu-next-susfs": [],
         "finasu": [
           "finasu-x86_64-kcfi-icall-trampoline.patch",
           "finasu-x86_64-kcfi-icall-v1.6.patch",
           "finasu-x86_64-kcfi-icall-v1.8.patch",
+          "finasu-v2-x86_64-kcfi-icall-trampoline.patch",
           "finasu-preinit-runner-16k-pages.patch"
         ],
         "bakasu": [
@@ -181,13 +184,14 @@
           "x86_64-kcfi-icall-trampoline.patch"
         ],
         "kernelsu-next": [
-          "x86_64-kcfi-icall-trampoline.patch"
+          "x86_64-kcfi-icall-trampoline-ksun.patch"
         ],
         "kernelsu-next-susfs": [],
         "finasu": [
           "finasu-x86_64-kcfi-icall-trampoline.patch",
           "finasu-x86_64-kcfi-icall-v1.6.patch",
           "finasu-x86_64-kcfi-icall-v1.8.patch",
+          "finasu-v2-x86_64-kcfi-icall-trampoline.patch",
           "finasu-preinit-runner-16k-pages.patch"
         ],
         "bakasu": [
@@ -209,13 +213,14 @@
           "x86_64-kcfi-icall-trampoline.patch"
         ],
         "kernelsu-next": [
-          "x86_64-kcfi-icall-trampoline.patch"
+          "x86_64-kcfi-icall-trampoline-ksun.patch"
         ],
         "kernelsu-next-susfs": [],
         "finasu": [
           "finasu-x86_64-kcfi-icall-trampoline.patch",
           "finasu-x86_64-kcfi-icall-v1.6.patch",
           "finasu-x86_64-kcfi-icall-v1.8.patch",
+          "finasu-v2-x86_64-kcfi-icall-trampoline.patch",
           "finasu-preinit-runner-16k-pages.patch"
         ],
         "bakasu": [
@@ -237,13 +242,14 @@
           "x86_64-kcfi-icall-trampoline.patch"
         ],
         "kernelsu-next": [
-          "x86_64-kcfi-icall-trampoline.patch"
+          "x86_64-kcfi-icall-trampoline-ksun.patch"
         ],
         "kernelsu-next-susfs": [],
         "finasu": [
           "finasu-x86_64-kcfi-icall-trampoline.patch",
           "finasu-x86_64-kcfi-icall-v1.6.patch",
           "finasu-x86_64-kcfi-icall-v1.8.patch",
+          "finasu-v2-x86_64-kcfi-icall-trampoline.patch",
           "finasu-preinit-runner-16k-pages.patch"
         ],
         "bakasu": [
@@ -265,13 +271,14 @@
           "x86_64-kcfi-icall-trampoline.patch"
         ],
         "kernelsu-next": [
-          "x86_64-kcfi-icall-trampoline.patch"
+          "x86_64-kcfi-icall-trampoline-ksun.patch"
         ],
         "kernelsu-next-susfs": [],
         "finasu": [
           "finasu-x86_64-kcfi-icall-trampoline.patch",
           "finasu-x86_64-kcfi-icall-v1.6.patch",
           "finasu-x86_64-kcfi-icall-v1.8.patch",
+          "finasu-v2-x86_64-kcfi-icall-trampoline.patch",
           "finasu-preinit-runner-16k-pages.patch"
         ],
         "bakasu": [
