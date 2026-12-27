@@ -267,8 +267,8 @@ same command, and grant root from the manager as usual. On Windows,
 go. To keep root without `-ramdisk`, patch the SDK ramdisk in place instead
 (see [Alternative](#alternative-patch-the-sdk-ramdisk-in-place)).
 
-Tested: `finasu-v1.7.0` passes the [boot test](#boot-test) on every target (boot, root, the official
-manager installs `ksud`), the 16 KB images included. By hand, `finasu-v1.5.0` rooted an API 37.0
+Tested: `finasu-v2.2.1` passes the [boot test](#boot-test) on every target (boot, root, the official
+manager installs `ksud`), the 16 KB images included, also when patched on Windows. By hand, `finasu-v1.5.0` rooted an API 37.0
 Pixel 7 AVD with the FinaSU manager recognising the module.
 
 Notes:
@@ -455,10 +455,10 @@ release's `ksud.exe` exactly as on a Windows PC, and the Linux job boots that ra
 limitation would be reported as *known* instead of failing; none is left. Releases'
 scripts can be refreshed without a rebuild with **Update release scripts** (`update-release-scripts.yml`).
 
-Last run (2026-11-29, the published releases `kernelsu-v3.3.1`, `kernelsu-next-v3.4.2`,
-`kernelsu-next-susfs-v3.4.2-110-g2eed7e95`, `finasu-v1.8.0`, `bakasu-v4.2.0-rc3-121-g6a9851e0`):
-**50 of 50 combinations pass** every check that applies, and so does every variant patched on
-Windows (`host: windows`, API 37.0 and 37.1).
+Last run (2026-12-27, the published releases `kernelsu-v3.3.2`, `kernelsu-next-v3.4.2`,
+`finasu-v2.2.1`, `bakasu-v1.0.0`; `kernelsu-next-susfs` from 2026-11-29,
+`kernelsu-next-susfs-v3.4.2-110-g2eed7e95`): **50 of 50 combinations pass** every check that
+applies, and so does every variant patched on Windows (`host: windows`, API 37.0 and 37.1).
 
 | Target | `kernelsu` | `kernelsu-next` | `kernelsu-next-susfs` | `finasu` | `bakasu` |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -476,7 +476,9 @@ Windows (`host: windows`, API 37.0 and 37.1).
 ✅ = boot, root and manager pass (and SUSFS loads for the preview). ¹ with the 16 KB step:
 `avd-ksu.py ksud` after the first boot installs the release's 16 KB aligned ksud, since the
 KernelSU-Next manager's own cannot run there (Android also shows its "This app isn't 16 KB
-compatible" notice for that manager; root and `su` work regardless). The SUSFS check only covers
+compatible" notice for that manager; root and `su` work regardless). FinaSU 2.x opens a
+first-run "Choose your style" screen instead of its home screen, so its manager check rests on
+`/data/adb/ksud`, which the manager installs only when the module trusts it. The SUSFS check only covers
 loading; partial hiding on A13/A14 is described under
 [Preview](#preview-kernelsu-next--susfs-kernelsu-next-susfs).
 
