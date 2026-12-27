@@ -1,0 +1,43 @@
+BakaSU v1.0.0+ add-on to bakasu-main-x86_64-kcfi-icall-trampoline.patch (apply after it).
+
+v1.0.0 resolves cap_capable, audit_log_n_untrustedstring and security_validate_transition at
+runtime and calls them from the __nocfi SELinux setxattr hook; route those calls through
+KSU_ICALL (see kernel/infra/icall.h). Older sources call them directly, so it is skipped there.
+
+Skip-Unless: kernel/feature/selinux_hide/selinux_hide_auto.c cap_capable_fn
+
+diff --git a/kernel/feature/selinux_hide/selinux_hide_auto.c b/kernel/feature/selinux_hide/selinux_hide_auto.c
+index a057767..d367bdd 100644
+--- a/kernel/feature/selinux_hide/selinux_hide_auto.c
++++ b/kernel/feature/selinux_hide/selinux_hide_auto.c
+@@ -174,10 +174,10 @@ static void security_compute_av_user_with_policy(struct selinux_policy *policy,
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0) ||                                                                   \
+     (LINUX_VERSION_CODE < KERNEL_VERSION(5, 10, 0) && !defined(KSU_COMPAT_USE_SELINUX_STATE))
+ #define ksu_security_bounded_transition_compat(...) security_bounded_transition(__VA_ARGS__)
+-#define ksu_security_validate_transition_compat(...) security_validate_transition_fn(__VA_ARGS__)
++#define ksu_security_validate_transition_compat(...) KSU_ICALL(security_validate_transition_fn, __VA_ARGS__)
+ #else
+ #define ksu_security_bounded_transition_compat(...) security_bounded_transition(&selinux_state, __VA_ARGS__)
+-#define ksu_security_validate_transition_compat(...) security_validate_transition_fn(&selinux_state, __VA_ARGS__)
++#define ksu_security_validate_transition_compat(...) KSU_ICALL(security_validate_transition_fn, &selinux_state, __VA_ARGS__)
+ #endif
+ 
+ typedef ssize_t (*write_op_fn)(struct file *, char *, size_t);
+@@ -491,7 +491,7 @@ int __nocfi ksu_handle_selinux_inode_setxattr(struct dentry *dentry, const char
+         goto call_orig;
+ 
+     // Keep native force parsing for callers with CAP_MAC_ADMIN
+-    if (!cap_capable_fn || !cap_capable_fn(current_cred(), &init_user_ns, CAP_MAC_ADMIN, CAP_OPT_NOAUDIT))
++    if (!cap_capable_fn || !KSU_ICALL(cap_capable_fn, current_cred(), &init_user_ns, CAP_MAC_ADMIN, CAP_OPT_NOAUDIT))
+         goto call_orig;
+ 
+     sbsec = ksu_selinux_superblock(inode->i_sb);
+@@ -545,7 +545,7 @@ int __nocfi ksu_handle_selinux_inode_setxattr(struct dentry *dentry, const char
+         ab = audit_log_start(audit_context(), GFP_ATOMIC, AUDIT_SELINUX_ERR);
+         if (ab) {
+             audit_log_format(ab, "op=setxattr invalid_context=");
+-            audit_log_n_untrustedstring_fn(ab, value, audit_size);
++            KSU_ICALL(audit_log_n_untrustedstring_fn, ab, value, audit_size);
+             audit_log_end(ab);
+         }
+     }
