@@ -207,7 +207,7 @@ KernelSU-Next with the x86_64 port of the SUSFS guard LKM (`susfs_guard_lkm.ko`)
 release**: it is built from the `susfs-x64-avd` branch of
 [leemikepop/KernelSU-Next](https://github.com/leemikepop/KernelSU-Next/tree/susfs-x64-avd) (set the
 repository variable `SUSFS_FORK` to `owner/repo` to build another fork), and its releases are
-prereleases tagged `kernelsu-next-susfs-v<describe>`, e.g. `kernelsu-next-susfs-v3.4.2-110-g2eed7e95`.
+prereleases tagged `kernelsu-next-susfs-v<describe>`, e.g. `kernelsu-next-susfs-v3.4.2-111-g4d58e755`.
 Its kernel module needs a newer manager than KernelSU-Next v3.4.2, so each release attaches the official
 KernelSU-Next CI manager build of the upstream commit the branch is based on (taken from the upstream
 project's release of the same preview once that CI artifact has expired). The `avd-ksu.py`
@@ -456,8 +456,7 @@ limitation would be reported as *known* instead of failing; none is left. Releas
 scripts can be refreshed without a rebuild with **Update release scripts** (`update-release-scripts.yml`).
 
 Last run (2026-12-27, the published releases `kernelsu-v3.3.2`, `kernelsu-next-v3.4.2`,
-`finasu-v2.2.1`, `bakasu-v1.0.0`; `kernelsu-next-susfs` from 2026-11-29,
-`kernelsu-next-susfs-v3.4.2-110-g2eed7e95`): **50 of 50 combinations pass** every check that
+`kernelsu-next-susfs-v3.4.2-111-g4d58e755`, `finasu-v2.2.1`, `bakasu-v1.0.0`): **50 of 50 combinations pass** every check that
 applies, and so does every variant patched on Windows (`host: windows`, API 37.0 and 37.1).
 
 | Target | `kernelsu` | `kernelsu-next` | `kernelsu-next-susfs` | `finasu` | `bakasu` |
