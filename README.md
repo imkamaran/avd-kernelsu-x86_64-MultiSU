@@ -269,7 +269,7 @@ same command, and grant root from the manager as usual. On Windows,
 go. To keep root without `-ramdisk`, patch the SDK ramdisk in place instead
 (see [Alternative](#alternative-patch-the-sdk-ramdisk-in-place)).
 
-Tested: `finasu-v2.2.1` passes the [boot test](#boot-test) on every target (boot, root, the official
+Tested: `finasu-v2.2.2` passes the [boot test](#boot-test) on every target (boot, root, the official
 manager installs `ksud`), the 16 KB images included, also when patched on Windows. By hand, `finasu-v1.5.0` rooted an API 37.0
 Pixel 7 AVD with the FinaSU manager recognising the module.
 
@@ -380,8 +380,12 @@ Notes:
   (KernelSU's patch without three hunks for calls v3.0.0 makes directly), on newer `main`
   [`x86_64-kcfi-icall-trampoline.patch`](patches/x86_64-kcfi-icall-trampoline.patch) itself, and on
   both [`sukisu-nova-x86_64-kcfi-icall-mount-hide.patch`](patches/sukisu-nova-x86_64-kcfi-icall-mount-hide.patch)
-  for the mount view filter's call to the saved `show` op. A13/A14 need no patch (v3.0.0 has both
-  syscall-hook fixes). KPM (`CONFIG_KPM`) is not built.
+  for the mount view filter's calls to the saved `show` and `open` ops. A13/A14 need no patch
+  (v3.0.0 has both syscall-hook fixes). KPM (`CONFIG_KPM`) is not built.
+
+Tested: `sukisu-nova-v3.0.0` passes the [boot test](#boot-test) on every target (boot, root, the
+official manager reports *Working · LKM* and installs `ksud`), the 16 KB images included, also when
+patched on Windows.
 
 ## Releases
 
@@ -495,22 +499,22 @@ release's `ksud.exe` exactly as on a Windows PC, and the Linux job boots that ra
 limitation would be reported as *known* instead of failing; none is left. Releases'
 scripts can be refreshed without a rebuild with **Update release scripts** (`update-release-scripts.yml`).
 
-Last run (2026-12-27, the published releases `kernelsu-v3.3.2`, `kernelsu-next-v3.4.2`,
-`kernelsu-next-susfs-v3.4.2-111-g4d58e755`, `finasu-v2.2.1`, `bakasu-v1.0.0`): **50 of 50 combinations pass** every check that
+Last run (2026-12-28, the published releases `kernelsu-v3.3.2`, `kernelsu-next-v3.4.2`,
+`kernelsu-next-susfs-v3.4.2-111-g4d58e755`, `finasu-v2.2.2`, `bakasu-v1.0.0`, `sukisu-nova-v3.0.0`): **60 of 60 combinations pass** every check that
 applies, and so does every variant patched on Windows (`host: windows`, API 37.0 and 37.1).
 
-| Target | `kernelsu` | `kernelsu-next` | `kernelsu-next-susfs` | `finasu` | `bakasu` |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| `a13-api33-5.15` | ✅ | ✅ | ✅ (+SUSFS) | ✅ | ✅ |
-| `a13-api33-ext4-5.15` | ✅ | ✅ | ✅ (+SUSFS) | ✅ | ✅ |
-| `a14-api34-6.1` | ✅ | ✅ | ✅ (+SUSFS) | ✅ | ✅ |
-| `a15-api35-6.6` | ✅ | ✅ | ✅ (+SUSFS) | ✅ | ✅ |
-| `a15-api35-ext15-6.6` | ✅ | ✅ | ✅ (+SUSFS) | ✅ | ✅ |
-| `a16-api36.0-6.6` | ✅ | ✅ | ✅ (+SUSFS) | ✅ | ✅ |
-| `a16-api36.0-16k-6.6` (16 KB) | ✅ | ✅ ¹ | ✅ (+SUSFS) ¹ | ✅ | ✅ |
-| `a16-api36.1-6.12` | ✅ | ✅ | ✅ (+SUSFS) | ✅ | ✅ |
-| `a17-api37.0-6.12` | ✅ | ✅ | ✅ (+SUSFS) | ✅ | ✅ |
-| `a17-api37.1-6.12` (16 KB) | ✅ | ✅ ¹ | ✅ (+SUSFS) ¹ | ✅ | ✅ |
+| Target | `kernelsu` | `kernelsu-next` | `kernelsu-next-susfs` | `finasu` | `bakasu` | `sukisu-nova` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `a13-api33-5.15` | ✅ | ✅ | ✅ (+SUSFS) | ✅ | ✅ | ✅ |
+| `a13-api33-ext4-5.15` | ✅ | ✅ | ✅ (+SUSFS) | ✅ | ✅ | ✅ |
+| `a14-api34-6.1` | ✅ | ✅ | ✅ (+SUSFS) | ✅ | ✅ | ✅ |
+| `a15-api35-6.6` | ✅ | ✅ | ✅ (+SUSFS) | ✅ | ✅ | ✅ |
+| `a15-api35-ext15-6.6` | ✅ | ✅ | ✅ (+SUSFS) | ✅ | ✅ | ✅ |
+| `a16-api36.0-6.6` | ✅ | ✅ | ✅ (+SUSFS) | ✅ | ✅ | ✅ |
+| `a16-api36.0-16k-6.6` (16 KB) | ✅ | ✅ ¹ | ✅ (+SUSFS) ¹ | ✅ | ✅ | ✅ |
+| `a16-api36.1-6.12` | ✅ | ✅ | ✅ (+SUSFS) | ✅ | ✅ | ✅ |
+| `a17-api37.0-6.12` | ✅ | ✅ | ✅ (+SUSFS) | ✅ | ✅ | ✅ |
+| `a17-api37.1-6.12` (16 KB) | ✅ | ✅ ¹ | ✅ (+SUSFS) ¹ | ✅ | ✅ | ✅ |
 
 ✅ = boot, root and manager pass (and SUSFS loads for the preview). ¹ with the 16 KB step:
 `avd-ksu.py ksud` after the first boot installs the release's 16 KB aligned ksud, since the
