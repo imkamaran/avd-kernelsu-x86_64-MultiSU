@@ -252,7 +252,7 @@ jobs:
               echo "- \`*_kernelsu.ko\` (GPL-2.0-only): \`kernel/\` of [$UP@$V](https://github.com/$UP/tree/$UP_SHA) (\`${UP_SHA:0:12}\`) plus the patches listed above, built against the listed \`kernel/common\` commit with the AVD kernel's own config by [$GITHUB_REPOSITORY@${GITHUB_SHA:0:7}]($REPO/tree/$GITHUB_SHA)."
               echo "- \`ksud-*\`, \`ksuinit-x86_64-*\` (GPL-3.0-or-later): $TOOLS [$UP@$V](https://github.com/$UP/tree/$UP_SHA)."
               if [ "$VARIANT" = sukisu-nova ]; then
-                echo "  The PC \`ksud\` builds gate \`mod feature\` on Android in \`userspace/ksud/src/main.rs\` (upstream [f41bb62a](https://github.com/$UP/commit/f41bb62ab61934c36ca6ba28cb9916ee00b7a68b)) where the source lacks it; v3.0.0 does not compile for PC hosts without it."
+                echo "  The PC \`ksud\` builds gate the Android-only modules \`feature\` (as upstream [f41bb62a](https://github.com/$UP/commit/f41bb62ab61934c36ca6ba28cb9916ee00b7a68b) does) and \`kpm\` / \`susfs*\` on Android in \`userspace/ksud/src/main.rs\`; without that they do not compile for PC hosts."
               fi
             fi
             echo "- \`avd-ksu.py\`, \`check-root.bat\`, \`avd-targets.json\`: Apache-2.0, from [$GITHUB_REPOSITORY@${GITHUB_SHA:0:7}]($REPO/tree/$GITHUB_SHA)."

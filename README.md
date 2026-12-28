@@ -2,7 +2,8 @@
 
 Root a **stock** Android Studio emulator image with [KernelSU](https://github.com/tiann/KernelSU),
 [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next),
-[FinaSU](https://github.com/LyraVoid/FinaSU) or [BakaSU](https://github.com/Baka-SU/BakaSU) in LKM mode. The kernel is never replaced:
+[FinaSU](https://github.com/LyraVoid/FinaSU), [BakaSU](https://github.com/Baka-SU/BakaSU) or
+[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) in LKM mode. The kernel is never replaced:
 only the system image's `ramdisk.img` is patched to load `kernelsu.ko` at boot.
 
 > Looking for the old approach that rebuilds the whole GKI kernel (`bzImage`), or for arm64 hosts?
@@ -38,13 +39,14 @@ binary as a 4 KB image (API 36.0 16 KB has its own build).
 and there is no `su`. This repository's KernelSU-Next and SUSFS releases attach a 16 KB aligned on-device
 ksud: after the first boot run `python avd-ksu.py ksud --variant kernelsu-next` (or the GUI's *Install
 16 KB ksud*), then cold-boot again. `patch` enables `--allow-shell` on these images for that step.
-KernelSU, FinaSU and BakaSU work on 16 KB images as they are.
+KernelSU, FinaSU, BakaSU and SukiSU Nova work on 16 KB images as they are.
 
 x86_64 `google_apis_playstore` (and `_ps16k`) images at their latest SDK revision; the **Boot test**
 workflow checks this list against Google's repository (see [Workflows](#workflows)). Other image types
 (`google_apis`, `default`) may ship a different kernel; `avd-ksu.py list` shows yours and `patch`
 refuses kernels that are not in the table. Minimum upstream versions: **KernelSU v3.3.0**, **KernelSU-Next v3.4.0**, **FinaSU v1.5.0**,
-**BakaSU v1.0.0** (BakaSU restarted its version numbers; v4.2.0-rc3 builds still work).
+**BakaSU v1.0.0** (BakaSU restarted its version numbers; v4.2.0-rc3 builds still work),
+**SukiSU Nova v3.0.0**.
 
 ## Usage
 
@@ -89,7 +91,7 @@ python avd-ksu.py list                                   # AVDs, kernels, ramdis
 # KernelSU (latest release) / KernelSU-Next / FinaSU (pinned versions)
 python avd-ksu.py patch --avd API35-GAPPS --out ksu-API35.img
 python avd-ksu.py patch --avd API35-GAPPS --variant kernelsu-next --version v3.4.2 --out ksun-API35.img
-python avd-ksu.py patch --avd API35-GAPPS --variant finasu --version v2.2.1 --out fina-API35.img
+python avd-ksu.py patch --avd API35-GAPPS --variant finasu --version v2.2.2 --out fina-API35.img
 
 # boot with it (cold boot; a Quick Boot snapshot would restore the old state)
 emulator -avd API35-GAPPS -ramdisk ksu-API35.img -no-snapshot-load
@@ -176,7 +178,7 @@ Double-click it (it lists your AVDs and asks which one; `finasu`, newest release
 variant and version:
 
 ```bat
-check-root.bat Pixel_7 finasu v2.2.1
+check-root.bat Pixel_7 finasu v2.2.2
 ```
 
 It needs Python on `PATH`, `avd-ksu.py` next to it (or one folder up, as in a clone of this
@@ -256,11 +258,11 @@ host binaries). So `finasu` is a first-class variant here: per-AVD modules plus 
 with `avd-ksu.py` exactly like the others.
 
 ```sh
-python avd-ksu.py patch --avd API35-GAPPS --variant finasu --version v2.2.1 --out fina-API35.img
+python avd-ksu.py patch --avd API35-GAPPS --variant finasu --version v2.2.2 --out fina-API35.img
 emulator -avd API35-GAPPS -ramdisk fina-API35.img -no-snapshot-load
 ```
 
-Then install and open the **FinaSU manager APK of the same version** (`v2.2.1`) from FinaSU's
+Then install and open the **FinaSU manager APK of the same version** (`v2.2.2`) from FinaSU's
 [releases](https://github.com/LyraVoid/FinaSU/releases), close the emulator and start it again with the
 same command, and grant root from the manager as usual. On Windows,
 [`scripts/check-root.bat`](#windows-check-rootbat) does the patch, the cold boot and the checks in one
@@ -343,10 +345,48 @@ rc3 (19); each one's `Skip-Unless:` header picks the source layout it fits. On A
 `x86_64-seccomp-skip.patch` / `x86_64-do_syscall_64-fallback.patch` like KernelSU; v1.0.0 and `main`
 already have both.
 
+### SukiSU Nova (`sukisu-nova`)
+
+[SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) (formerly SukiSU Ultra, renamed in November
+2026) is a KernelSU fork with a built-in Zygisk (NyaZygisk), a theme store, a kernel extension center
+(CPU / version / AVC log spoofing, SUSFS and mount view hiding), built-in SUSFS tools and a
+Miuix / Material 3 Expressive UI. Its `kernel/` follows KernelSU's current layout and x86_64 syscall
+dispatcher, so it builds per AVD like the others; `ksud` / `ksuinit` are built from source (its
+releases only carry Android `ksud` builds).
+
+```sh
+python avd-ksu.py patch --avd API35-GAPPS --variant sukisu-nova --out nova-API35.img
+python avd-ksu.py start --avd API35-GAPPS --ramdisk nova-API35.img --cold
+```
+
+Then install and open the **SukiSU Nova manager of the same version**
+(`SukiSU_Nova_<version>_<code>-x86_64-release.apk` from its
+[release](https://github.com/SukiSU-Nova/SukiSU-Nova/releases)) and cold-boot again. The module
+trusts the key the official release APKs are signed with (SukiSU Nova's own default, package
+`com.sukisu.nova`), and its native libraries are 16 KB aligned, so 16 KB images need no extra step.
+
+Notes:
+
+- The module gets the version code SukiSU Nova's release CI gives it (30000 + commit count + 996);
+  its Kbuild would otherwise ask GitHub for the commit count of upstream `main` at build time.
+- SukiSU Nova's `ksud` does not compile for PC hosts as released: v3.0.0 declares `mod feature`
+  for every target although it needs Android-only modules, and the KPM / SUSFS modules are gated on
+  aarch64 alone (so the aarch64 Linux and macOS builds fail, `main` included). The release builds
+  gate them on Android in `userspace/ksud/src/main.rs` (`feature` exactly as upstream
+  [f41bb62a](https://github.com/SukiSU-Nova/SukiSU-Nova/commit/f41bb62ab61934c36ca6ba28cb9916ee00b7a68b)
+  does on `main`); nothing else in `ksud` changes.
+- On the 6.x kernels it uses the KernelSU kCFI call trampoline: on v3.0.0
+  [`sukisu-nova-v3.0-x86_64-kcfi-icall-trampoline.patch`](patches/sukisu-nova-v3.0-x86_64-kcfi-icall-trampoline.patch)
+  (KernelSU's patch without three hunks for calls v3.0.0 makes directly), on newer `main`
+  [`x86_64-kcfi-icall-trampoline.patch`](patches/x86_64-kcfi-icall-trampoline.patch) itself, and on
+  both [`sukisu-nova-x86_64-kcfi-icall-mount-hide.patch`](patches/sukisu-nova-x86_64-kcfi-icall-mount-hide.patch)
+  for the mount view filter's call to the saved `show` op. A13/A14 need no patch (v3.0.0 has both
+  syscall-hook fixes). KPM (`CONFIG_KPM`) is not built.
+
 ## Releases
 
 Each release corresponds to one upstream version and is tagged `<variant>-<version>`, e.g.
-`kernelsu-v3.3.2`, `kernelsu-next-v3.4.2`, `finasu-v2.2.1`, `bakasu-v1.0.0`. Assets:
+`kernelsu-v3.3.2`, `kernelsu-next-v3.4.2`, `finasu-v2.2.2`, `bakasu-v1.0.0`, `sukisu-nova-v3.0.0`. Assets:
 
 | Asset | Content |
 | :--- | :--- |
@@ -499,10 +539,11 @@ The `stock` variant boots the unpatched images, as a baseline for the harness. A
 ## Credits
 
 - Forked from [leemikepop/avd-kernelsu-x86_64](https://github.com/leemikepop/avd-kernelsu-x86_64), which
-  built the per-AVD KernelSU / KernelSU-Next pipeline and the SUSFS preview; this fork adds FinaSU and
-  BakaSU.
+  built the per-AVD KernelSU / KernelSU-Next pipeline and the SUSFS preview; this fork adds FinaSU,
+  BakaSU and SukiSU Nova.
 - [FinaSU](https://github.com/LyraVoid/FinaSU) by LyraVoid.
 - [BakaSU](https://github.com/Baka-SU/BakaSU) by the Baka-SU team.
+- [SukiSU Nova](https://github.com/SukiSU-Nova/SukiSU-Nova) by ShirkNeko and the SukiSU team.
 - [5ec1cff, "在 AVD 上使用 KernelSU"](https://5ec1cff.github.io/my-blog/2024/01/16/avd-ksu/) and the
   x86_64 LKM work in KernelSU [#3562](https://github.com/tiann/KernelSU/pull/3562) / [#3570](https://github.com/tiann/KernelSU/pull/3570).
 - [nzaar9/avd-kernelsu](https://github.com/nzaar9/avd-kernelsu) for early release packaging ideas.

@@ -266,18 +266,20 @@ jobs:
             rustup target add ${{ matrix.triple }} --toolchain "$RUST_TC"
             RUSTFLAGS="" cargo install cross --git https://github.com/cross-rs/cross --rev 66845c1
           fi
-      # SukiSU Nova v3.0.0's ksud does not compile for PC hosts (main.rs declares the Android-only
-      # `feature` module for every target); gate it as upstream main does (SukiSU-Nova f41bb62a).
+      # SukiSU Nova's ksud does not compile for PC hosts as released: v3.0.0 declares the Android-only
+      # `feature` module for every target (upstream main gates it, SukiSU-Nova f41bb62a), and the
+      # KPM / SUSFS modules are gated on aarch64 alone although they need Android-only modules too
+      # (breaks the aarch64 Linux / macOS builds, main included). Gate them on Android; the x86_64
+      # and Android ksud are unchanged by this.
       - name: Host build fix (sukisu-nova)
         if: (inputs.variant || 'kernelsu') == 'sukisu-nova' && matrix.triple != 'x86_64-linux-android'
         run: |
           f=userspace/ksud/src/main.rs
-          if grep -B1 -x 'mod feature;' "$f" | grep -q 'target_os = "android"'; then
-            echo "already gated"
-          else
+          if ! grep -B1 -x 'mod feature;' "$f" | grep -q 'target_os = "android"'; then
             sed -i 's/^mod feature;$/#[cfg(target_os = "android")]\nmod feature;/' "$f"
-            grep -B1 -x 'mod feature;' "$f"
           fi
+          sed -i -E '/^#\[cfg\(target_arch = "aarch64"\)\]$/{N; s/^#\[cfg\(target_arch = "aarch64"\)\]\n(mod (kpm|susfs|susfs_config|susfs_module);)$/#[cfg(all(target_os = "android", target_arch = "aarch64"))]\n\1/}' "$f"
+          git diff --stat; git diff "$f"
       - name: Assemble LKM bootstrap
         if: matrix.triple != 'x86_64-linux-android' || startsWith(inputs.variant || 'kernelsu', 'kernelsu-next')
         run: |
