@@ -1,12 +1,13 @@
 SukiSU-Nova add-on to the KSU_ICALL trampoline (x86_64-kcfi-icall-trampoline.patch or
 sukisu-nova-v3.0-x86_64-kcfi-icall-trampoline.patch; apply after it): the mount view filter's
-__nocfi ksu_filter_show() calls the saved seq_file show op through a raw pointer. Route both
-calls through KSU_ICALL (see kernel/infra/icall.h).
+__nocfi shims call saved originals through raw pointers, the seq_file show op in
+ksu_filter_show() and the proc mounts / mountinfo / mountstats open ops in ksu_*_open(). Route
+those five calls through KSU_ICALL (see kernel/infra/icall.h).
 
 Skip-Unless: kernel/feature/mount_hide.c ksu_filter_show
 
 diff --git a/kernel/feature/mount_hide.c b/kernel/feature/mount_hide.c
-index 45f0fbcb..3c7124cd 100644
+index 45f0fbcb..1a52865c 100644
 --- a/kernel/feature/mount_hide.c
 +++ b/kernel/feature/mount_hide.c
 @@ -21,6 +21,7 @@
@@ -30,3 +31,30 @@ index 45f0fbcb..3c7124cd 100644
      if (ret)
          return ret; /* SEQ_SKIP / error: seq layer handles the bytes */
      if (seq_has_overflowed(m))
+@@ -422,7 +423,7 @@ static int __nocfi ksu_install_filter(struct file *file, ksu_show_fn expected, k
+ 
+ static int __nocfi ksu_mounts_open(struct inode *inode, struct file *file)
+ {
+-    int ret = ksu_orig_mounts_open(inode, file);
++    int ret = KSU_ICALL(ksu_orig_mounts_open, inode, file);
+     if (!ret && ksu_should_hide_mount_for_current())
+         ksu_install_filter(file, ksu_orig_show_vfsmnt, ksu_show_vfsmnt);
+     return ret;
+@@ -430,7 +431,7 @@ static int __nocfi ksu_mounts_open(struct inode *inode, struct file *file)
+ 
+ static int __nocfi ksu_mountinfo_open(struct inode *inode, struct file *file)
+ {
+-    int ret = ksu_orig_mountinfo_open(inode, file);
++    int ret = KSU_ICALL(ksu_orig_mountinfo_open, inode, file);
+     if (!ret && ksu_should_hide_mount_for_current())
+         ksu_install_filter(file, ksu_orig_show_mountinfo, ksu_show_mountinfo);
+     return ret;
+@@ -438,7 +439,7 @@ static int __nocfi ksu_mountinfo_open(struct inode *inode, struct file *file)
+ 
+ static int __nocfi ksu_mountstats_open(struct inode *inode, struct file *file)
+ {
+-    int ret = ksu_orig_mountstats_open(inode, file);
++    int ret = KSU_ICALL(ksu_orig_mountstats_open, inode, file);
+     if (!ret && ksu_should_hide_mount_for_current())
+         ksu_install_filter(file, ksu_orig_show_vfsstat, ksu_show_vfsstat);
+     return ret;

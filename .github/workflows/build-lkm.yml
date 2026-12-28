@@ -141,7 +141,11 @@ jobs:
       # (KSU_EXPECTED_SIZE/HASH) is the one the official release APKs are signed with.
       - name: Build options (sukisu-nova)
         if: (inputs.variant || 'kernelsu') == 'sukisu-nova'
-        run: echo "KSU_MAKE_ARGS=KSU_VERSION=$((30000 + $(git -C upstream rev-list --count HEAD) + 996))" >> "$GITHUB_ENV"
+        run: |
+          # VERSION_TAG: the release the version string names (v<tag>-<sha>@...); its Kbuild would
+          # ask GitHub for the latest release, or fall back to the CI-only tag "manager-ci".
+          tag=$(git -C upstream describe --tags --abbrev=0 --exclude 'manager-*' HEAD | sed 's/^v//')
+          echo "KSU_MAKE_ARGS=KSU_VERSION=$((30000 + $(git -C upstream rev-list --count HEAD) + 996)) VERSION_TAG=$tag" >> "$GITHUB_ENV"
       - name: Build kernelsu.ko
         run: |
           bash scripts/build-target.sh "${{ matrix.target.id }}" "${{ inputs.variant || 'kernelsu' }}" \
@@ -280,6 +284,9 @@ jobs:
           fi
           sed -i -E '/^#\[cfg\(target_arch = "aarch64"\)\]$/{N; s/^#\[cfg\(target_arch = "aarch64"\)\]\n(mod (kpm|susfs|susfs_config|susfs_module);)$/#[cfg(all(target_os = "android", target_arch = "aarch64"))]\n\1/}' "$f"
           git diff --stat; git diff "$f"
+          # ksud's version name is `git describe`: drop the CI-only "manager-ci" tag (same commit as
+          # v3.0.0) so it reads 3.0.0, not manager-ci.
+          git tag -l 'manager-*' | xargs -r git tag -d
       - name: Assemble LKM bootstrap
         if: matrix.triple != 'x86_64-linux-android' || startsWith(inputs.variant || 'kernelsu', 'kernelsu-next')
         run: |
