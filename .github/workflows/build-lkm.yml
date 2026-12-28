@@ -279,14 +279,13 @@ jobs:
         if: (inputs.variant || 'kernelsu') == 'sukisu-nova' && matrix.triple != 'x86_64-linux-android'
         run: |
           f=userspace/ksud/src/main.rs
-          if ! grep -B1 -x 'mod feature;' "$f" | grep -q 'target_os = "android"'; then
-            sed -i 's/^mod feature;$/#[cfg(target_os = "android")]\nmod feature;/' "$f"
-          fi
-          sed -i -E '/^#\[cfg\(target_arch = "aarch64"\)\]$/{N; s/^#\[cfg\(target_arch = "aarch64"\)\]\n(mod (kpm|susfs|susfs_config|susfs_module);)$/#[cfg(all(target_os = "android", target_arch = "aarch64"))]\n\1/}' "$f"
+          # perl, not sed -i: the same command on the Linux and macOS (BSD sed) runners.
+          perl -0pi -e 's/^mod feature;$/#[cfg(target_os = "android")]\nmod feature;/m unless /#\[cfg\(target_os = "android"\)\]\nmod feature;/;
+            s/^#\[cfg\(target_arch = "aarch64"\)\]\n(mod (?:kpm|susfs|susfs_config|susfs_module);)$/#[cfg(all(target_os = "android", target_arch = "aarch64"))]\n$1/mg' "$f"
           git diff --stat; git diff "$f"
           # ksud's version name is `git describe`: drop the CI-only "manager-ci" tag (same commit as
           # v3.0.0) so it reads 3.0.0, not manager-ci.
-          git tag -l 'manager-*' | xargs -r git tag -d
+          for t in $(git tag -l 'manager-*'); do git tag -d "$t"; done
       - name: Assemble LKM bootstrap
         if: matrix.triple != 'x86_64-linux-android' || startsWith(inputs.variant || 'kernelsu', 'kernelsu-next')
         run: |
