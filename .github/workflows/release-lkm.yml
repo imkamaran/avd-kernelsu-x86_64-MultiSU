@@ -12,10 +12,10 @@ on:
       variant:
         description: KernelSU project
         type: choice
-        options: [kernelsu, kernelsu-next, kernelsu-next-susfs, finasu, bakasu]
+        options: [kernelsu, kernelsu-next, kernelsu-next-susfs, finasu, bakasu, sukisu-nova]
         default: kernelsu
       version:
-        description: Upstream release tag (vX.Y.Z or vX.Y.Z-rcN, e.g. v1.8.0 for finasu); for kernelsu-next-susfs the fork branch or commit (e.g. susfs-x64-avd); for bakasu a tag or a branch/commit (e.g. main)
+        description: Upstream release tag (vX.Y.Z or vX.Y.Z-rcN, e.g. v2.2.2 for finasu, v3.0.0 for sukisu-nova); for kernelsu-next-susfs the fork branch or commit (e.g. susfs-x64-avd); for bakasu a tag or a branch/commit (e.g. main)
         required: true
       prerelease:
         type: boolean
@@ -186,6 +186,7 @@ jobs:
             kernelsu-next-susfs) UP=$FORK; TOOLS="built from" ;;
             finasu) UP=LyraVoid/FinaSU; TOOLS="built unmodified from" ;;
             bakasu) UP=Baka-SU/BakaSU; TOOLS="built unmodified from" ;;
+            sukisu-nova) UP=SukiSU-Nova/SukiSU-Nova; TOOLS="built from" ;;
           esac
           UP_SHA=$(gh api "repos/$UP/commits/$REF" --jq .sha)
           REPO="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
@@ -229,6 +230,8 @@ jobs:
                 echo "**Built from BakaSU \`main\`** ([$UP@${UP_SHA:0:12}](https://github.com/$UP/tree/$UP_SHA)), newer than its last release candidate. Install the attached manager \`$(cd release && ls *.apk | head -1)\`: the official BakaSU CI build of the same commit ([run $run](https://github.com/$UP/actions/runs/$run)), signed with BakaSU's release key. The module also trusts the official KernelSU manager (multi-manager support)."
               elif [ "$VARIANT" = bakasu ]; then
                 echo "Install the matching BakaSU ${V} manager APK (\`*-x86_64-release.apk\`) from the upstream release [$UP@$V](https://github.com/$UP/releases/tag/$V). The module also trusts the official KernelSU manager (multi-manager support)."
+              elif [ "$VARIANT" = sukisu-nova ]; then
+                echo "Install the matching SukiSU Nova ${V} manager APK (\`*-x86_64-release.apk\`) from the upstream release [$UP@$V](https://github.com/$UP/releases/tag/$V); the module trusts its signing key."
               else
                 echo "Install the matching ${VARIANT} ${V} manager APK from the upstream release."
               fi
@@ -248,6 +251,9 @@ jobs:
             else
               echo "- \`*_kernelsu.ko\` (GPL-2.0-only): \`kernel/\` of [$UP@$V](https://github.com/$UP/tree/$UP_SHA) (\`${UP_SHA:0:12}\`) plus the patches listed above, built against the listed \`kernel/common\` commit with the AVD kernel's own config by [$GITHUB_REPOSITORY@${GITHUB_SHA:0:7}]($REPO/tree/$GITHUB_SHA)."
               echo "- \`ksud-*\`, \`ksuinit-x86_64-*\` (GPL-3.0-or-later): $TOOLS [$UP@$V](https://github.com/$UP/tree/$UP_SHA)."
+              if [ "$VARIANT" = sukisu-nova ]; then
+                echo "  The PC \`ksud\` builds gate \`mod feature\` on Android in \`userspace/ksud/src/main.rs\` (upstream [f41bb62a](https://github.com/$UP/commit/f41bb62ab61934c36ca6ba28cb9916ee00b7a68b)) where the source lacks it; v3.0.0 does not compile for PC hosts without it."
+              fi
             fi
             echo "- \`avd-ksu.py\`, \`check-root.bat\`, \`avd-targets.json\`: Apache-2.0, from [$GITHUB_REPOSITORY@${GITHUB_SHA:0:7}]($REPO/tree/$GITHUB_SHA)."
           } > notes.md

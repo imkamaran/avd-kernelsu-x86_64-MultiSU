@@ -25,7 +25,8 @@
         ],
         "bakasu": [
           "x86_64-seccomp-skip.patch"
-        ]
+        ],
+        "sukisu-nova": []
       }
     },
     {
@@ -51,7 +52,8 @@
         ],
         "bakasu": [
           "x86_64-seccomp-skip.patch"
-        ]
+        ],
+        "sukisu-nova": []
       }
     },
     {
@@ -81,7 +83,8 @@
         "bakasu": [
           "x86_64-seccomp-skip.patch",
           "x86_64-do_syscall_64-fallback.patch"
-        ]
+        ],
+        "sukisu-nova": []
       }
     },
     {
@@ -111,6 +114,11 @@
           "bakasu-x86_64-kcfi-icall-trampoline.patch",
           "bakasu-main-x86_64-kcfi-icall-trampoline.patch",
           "bakasu-x86_64-kcfi-icall-v1.patch"
+        ],
+        "sukisu-nova": [
+          "sukisu-nova-v3.0-x86_64-kcfi-icall-trampoline.patch",
+          "x86_64-kcfi-icall-trampoline.patch",
+          "sukisu-nova-x86_64-kcfi-icall-mount-hide.patch"
         ]
       }
     },
@@ -141,6 +149,11 @@
           "bakasu-x86_64-kcfi-icall-trampoline.patch",
           "bakasu-main-x86_64-kcfi-icall-trampoline.patch",
           "bakasu-x86_64-kcfi-icall-v1.patch"
+        ],
+        "sukisu-nova": [
+          "sukisu-nova-v3.0-x86_64-kcfi-icall-trampoline.patch",
+          "x86_64-kcfi-icall-trampoline.patch",
+          "sukisu-nova-x86_64-kcfi-icall-mount-hide.patch"
         ]
       }
     },
@@ -171,6 +184,11 @@
           "bakasu-x86_64-kcfi-icall-trampoline.patch",
           "bakasu-main-x86_64-kcfi-icall-trampoline.patch",
           "bakasu-x86_64-kcfi-icall-v1.patch"
+        ],
+        "sukisu-nova": [
+          "sukisu-nova-v3.0-x86_64-kcfi-icall-trampoline.patch",
+          "x86_64-kcfi-icall-trampoline.patch",
+          "sukisu-nova-x86_64-kcfi-icall-mount-hide.patch"
         ]
       }
     },
@@ -201,6 +219,11 @@
           "bakasu-x86_64-kcfi-icall-trampoline.patch",
           "bakasu-main-x86_64-kcfi-icall-trampoline.patch",
           "bakasu-x86_64-kcfi-icall-v1.patch"
+        ],
+        "sukisu-nova": [
+          "sukisu-nova-v3.0-x86_64-kcfi-icall-trampoline.patch",
+          "x86_64-kcfi-icall-trampoline.patch",
+          "sukisu-nova-x86_64-kcfi-icall-mount-hide.patch"
         ]
       }
     },
@@ -231,6 +254,11 @@
           "bakasu-x86_64-kcfi-icall-trampoline.patch",
           "bakasu-main-x86_64-kcfi-icall-trampoline.patch",
           "bakasu-x86_64-kcfi-icall-v1.patch"
+        ],
+        "sukisu-nova": [
+          "sukisu-nova-v3.0-x86_64-kcfi-icall-trampoline.patch",
+          "x86_64-kcfi-icall-trampoline.patch",
+          "sukisu-nova-x86_64-kcfi-icall-mount-hide.patch"
         ]
       }
     },
@@ -261,6 +289,11 @@
           "bakasu-x86_64-kcfi-icall-trampoline.patch",
           "bakasu-main-x86_64-kcfi-icall-trampoline.patch",
           "bakasu-x86_64-kcfi-icall-v1.patch"
+        ],
+        "sukisu-nova": [
+          "sukisu-nova-v3.0-x86_64-kcfi-icall-trampoline.patch",
+          "x86_64-kcfi-icall-trampoline.patch",
+          "sukisu-nova-x86_64-kcfi-icall-mount-hide.patch"
         ]
       }
     },
@@ -291,6 +324,11 @@
           "bakasu-x86_64-kcfi-icall-trampoline.patch",
           "bakasu-main-x86_64-kcfi-icall-trampoline.patch",
           "bakasu-x86_64-kcfi-icall-v1.patch"
+        ],
+        "sukisu-nova": [
+          "sukisu-nova-v3.0-x86_64-kcfi-icall-trampoline.patch",
+          "x86_64-kcfi-icall-trampoline.patch",
+          "sukisu-nova-x86_64-kcfi-icall-mount-hide.patch"
         ]
       }
     }

@@ -1,3 +1,9 @@
+KernelSU v3.3.2: route the unchecked indirect calls of the __nocfi functions through the KSU_ICALL
+trampoline (kernel/infra/icall.h). Port of tiann/KernelSU#4061. Skipped when the tree already has the
+trampoline (applied by a fork-specific patch listed before this one, e.g. SukiSU-Nova v3.0).
+
+Skip-If: kernel/infra/icall.c ksu_icall8
+
 diff --git a/kernel/Kbuild b/kernel/Kbuild
 index 67075a04..e49ed9bc 100644
 --- a/kernel/Kbuild

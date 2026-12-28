@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""avd-ksu: root a stock Android Studio AVD (x86_64) with KernelSU, KernelSU-Next, FinaSU or BakaSU (LKM).
+"""avd-ksu: root a stock Android Studio AVD (x86_64) with KernelSU, KernelSU-Next, FinaSU, BakaSU or SukiSU Nova (LKM).
 
 Only the system image's ramdisk.img is patched; the kernel stays stock. The kernelsu.ko
 for each AVD kernel is built in CI against that kernel's exact source and published in
 this repository's GitHub Releases, together with host ksud binaries.
 
   python avd-ksu.py list
-  python avd-ksu.py patch  --avd <name> [--variant kernelsu|kernelsu-next|kernelsu-next-susfs|finasu|bakasu] [--version vX.Y.Z]
+  python avd-ksu.py patch  --avd <name> [--variant kernelsu|kernelsu-next|kernelsu-next-susfs|finasu|bakasu|sukisu-nova] [--version vX.Y.Z]
   python avd-ksu.py restore --avd <name>
   python avd-ksu.py status --avd <name>
   python avd-ksu.py susfs  [--serial emulator-5554] [--version V] [--legacy] [--remove]   (kernelsu-next-susfs only)
@@ -33,7 +33,7 @@ import urllib.request
 from pathlib import Path
 
 REPO_DEFAULT = "imkamaran/avd-kernelsu-x86_64-MultiSU"   # releases of every variant
-VARIANTS = ("kernelsu", "kernelsu-next", "kernelsu-next-susfs", "finasu", "bakasu")
+VARIANTS = ("kernelsu", "kernelsu-next", "kernelsu-next-susfs", "finasu", "bakasu", "sukisu-nova")
 SUSFS_VARIANT = "kernelsu-next-susfs"   # preview: KernelSU-Next fork + the SUSFS guard LKM
 SUSFS_MODULE_ID = "susfs_guard_lkm_avd"   # the release's susfs-module-*.zip (susfs-module/)
 SUSFS_KO = "/data/adb/susfs_guard_lkm.ko"                    # --legacy install
@@ -236,6 +236,8 @@ def manager_name(variant):
         return "FinaSU"
     if variant == "bakasu":
         return "BakaSU"
+    if variant == "sukisu-nova":
+        return "SukiSU Nova"
     return "KernelSU" if variant == "kernelsu" else "KernelSU Next"
 
 

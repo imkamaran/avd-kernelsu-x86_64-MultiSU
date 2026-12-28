@@ -1,0 +1,32 @@
+SukiSU-Nova add-on to the KSU_ICALL trampoline (x86_64-kcfi-icall-trampoline.patch or
+sukisu-nova-v3.0-x86_64-kcfi-icall-trampoline.patch; apply after it): the mount view filter's
+__nocfi ksu_filter_show() calls the saved seq_file show op through a raw pointer. Route both
+calls through KSU_ICALL (see kernel/infra/icall.h).
+
+Skip-Unless: kernel/feature/mount_hide.c ksu_filter_show
+
+diff --git a/kernel/feature/mount_hide.c b/kernel/feature/mount_hide.c
+index 45f0fbcb..3c7124cd 100644
+--- a/kernel/feature/mount_hide.c
++++ b/kernel/feature/mount_hide.c
+@@ -21,6 +21,7 @@
+ 
+ #include "feature/mount_hide.h"
+ #include "feature/kernel_umount.h"
++#include "infra/icall.h"
+ #include "infra/symbol_resolver.h"
+ #include "hook/patch_memory.h"
+ #include "policy/allowlist.h"
+@@ -356,10 +357,10 @@ static int __nocfi ksu_filter_show(struct seq_file *m, struct vfsmount *mnt, ksu
+     int ret;
+ 
+     if (!m)
+-        return orig(m, mnt);
++        return KSU_ICALL(orig, m, mnt);
+ 
+     start = m->count;
+-    ret = orig(m, mnt);
++    ret = KSU_ICALL(orig, m, mnt);
+     if (ret)
+         return ret; /* SEQ_SKIP / error: seq layer handles the bytes */
+     if (seq_has_overflowed(m))

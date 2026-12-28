@@ -50,7 +50,7 @@ MAX_UPLOAD = 512 << 20
 MANAGER_PACKAGES = ("me.yuki.fina", "me.yuki.fina.pr", "me.weishu.kernelsu", "com.rifsxd.ksunext",
                     "com.resukisu.resukisu")
 # Kernel log lines ("[    1.071694] ...") about KernelSU, its preinit and panics.
-# The module's "loaded" line: KernelSU / KernelSU-Next / FinaSU ("welcome to KernelSU version ...",
+# The module's "loaded" line: KernelSU / KernelSU-Next / FinaSU / SukiSU Nova ("welcome to KernelSU version ...",
 # older "Hello, KernelSU"), BakaSU ("KernelSU: Initialized with driver version ...").
 MODULE_LOADED_RE = re.compile(r"Hello, KernelSU|welcome to KernelSU|KernelSU: KernelSU version|"
                               r"KernelSU: Initialized with driver version")

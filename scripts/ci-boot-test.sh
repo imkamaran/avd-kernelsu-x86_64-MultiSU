@@ -188,6 +188,7 @@ case $VARIANT in
   # BakaSU branch builds attach the manager its CI built from the same commit; tags use upstream's.
   bakasu) if [[ "$VER" == *-g* ]]; then gh release download "$TAG_REL" -R "$REPO" -p '*.apk' -D "$OUT/mgr"
           else gh release download "$VER" -R Baka-SU/BakaSU -p '*.apk' -D "$OUT/mgr"; fi ;;
+  sukisu-nova) gh release download "$VER" -R SukiSU-Nova/SukiSU-Nova -p '*.apk' -D "$OUT/mgr" ;;
   kernelsu-next-susfs) gh release download "$TAG_REL" -R "$REPO" -p '*.apk' -D "$OUT/mgr" ;;
 esac
 apks=$(find "$OUT/mgr" -name '*.apk' | grep -vi debug | sort || true)

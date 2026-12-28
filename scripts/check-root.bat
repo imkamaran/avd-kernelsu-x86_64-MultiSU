@@ -5,7 +5,7 @@ rem Patch an AVD with avd-ksu.py into a separate ramdisk (fina.img next to this 
 rem not touched), cold boot it without a Quick Boot snapshot, and collect root diagnostics in
 rem check-root.log and boot-kernel.log next to this file.
 rem   avd-name  default: asked (the AVDs are listed first)
-rem   variant   default: finasu   (kernelsu, kernelsu-next, kernelsu-next-susfs, finasu, bakasu)
+rem   variant   default: finasu   (kernelsu, kernelsu-next, kernelsu-next-susfs, finasu, bakasu, sukisu-nova)
 rem   version   default: the newest release of the variant
 rem Needs Python on PATH and the Android SDK in %LOCALAPPDATA%\Android\Sdk (or ANDROID_SDK_ROOT).
 

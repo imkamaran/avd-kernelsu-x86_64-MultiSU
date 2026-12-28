@@ -37,6 +37,12 @@ const VARIANTS = {
     note: "BakaSU (formerly ReSukiSU): KernelSU downstream with a built-in SUSFS tool and multi-manager support. Install the BakaSU manager of the same version (the x86_64 or universal APK); the official KernelSU manager also works.",
     ok16k: true,
   },
+  "sukisu-nova": {
+    label: "SukiSU Nova",
+    manager: (v) => `https://github.com/SukiSU-Nova/SukiSU-Nova/releases/tag/${v}`,
+    note: "SukiSU Nova (formerly SukiSU Ultra): KernelSU fork with built-in Zygisk, a theme store, kernel extensions (spoofing, SUSFS tools) and dual UI. Install the SukiSU Nova manager of the same version (the x86_64 APK).",
+    ok16k: true,
+  },
 };
 
 const S = {

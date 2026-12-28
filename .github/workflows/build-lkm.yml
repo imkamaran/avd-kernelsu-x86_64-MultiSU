@@ -9,13 +9,13 @@ on:
       variant:
         description: KernelSU project
         type: choice
-        options: [kernelsu, kernelsu-next, kernelsu-next-susfs, finasu, bakasu]
+        options: [kernelsu, kernelsu-next, kernelsu-next-susfs, finasu, bakasu, sukisu-nova]
         default: kernelsu
       ref:
         # No default: each project uses its own tags (kernelsu v3.3.2, kernelsu-next v3.4.2,
-        # finasu v2.2.1, bakasu v1.0.0). kernelsu-next-susfs builds a branch of the KernelSU-Next fork in the
+        # finasu v2.2.2, bakasu v1.0.0, sukisu-nova v3.0.0). kernelsu-next-susfs builds a branch of the KernelSU-Next fork in the
         # SUSFS_FORK repository variable, default leemikepop/KernelSU-Next (e.g. susfs-x64-avd).
-        description: Upstream tag, branch or commit (e.g. v3.3.2 for kernelsu, v3.4.2 for kernelsu-next, v2.2.1 for finasu, v1.0.0 for bakasu, susfs-x64-avd for kernelsu-next-susfs)
+        description: Upstream tag, branch or commit (e.g. v3.3.2 for kernelsu, v3.4.2 for kernelsu-next, v2.2.2 for finasu, v1.0.0 for bakasu, v3.0.0 for sukisu-nova, susfs-x64-avd for kernelsu-next-susfs)
         required: true
       target:
         description: Target id from avd-targets.json, or "all"
@@ -62,6 +62,8 @@ jobs:
             finasu) echo "upstream=LyraVoid/FinaSU" >> "$GITHUB_OUTPUT" ;;
             # BakaSU (formerly ReSukiSU): a KernelSU downstream, ksud/ksuinit built from source too.
             bakasu) echo "upstream=Baka-SU/BakaSU" >> "$GITHUB_OUTPUT" ;;
+            # SukiSU Nova (formerly SukiSU Ultra): a KernelSU fork, ksud/ksuinit built from source.
+            sukisu-nova) echo "upstream=SukiSU-Nova/SukiSU-Nova" >> "$GITHUB_OUTPUT" ;;
             *) echo "unknown variant $VARIANT"; exit 1 ;;
           esac
           m=$(jq -c --arg t "$TARGET" '[.targets[] | select($t == "all" or .id == $t) | {id, kmi}]' .github/avd-targets.json)
@@ -133,6 +135,13 @@ jobs:
       - name: Build options (bakasu)
         if: (inputs.variant || 'kernelsu') == 'bakasu'
         run: echo "KSU_MAKE_ARGS=CONFIG_KSU_TRACEPOINT_HOOK=y CONFIG_KSU_MULTI_MANAGER_SUPPORT=y" >> "$GITHUB_ENV"
+      # SukiSU Nova's Kbuild derives the version code from GitHub's commit count of upstream main
+      # (at build time, not of the ref being built). Pass the code its own release CI passes
+      # instead: 30000 + commit count + 996, here of the ref being built. Its default manager key
+      # (KSU_EXPECTED_SIZE/HASH) is the one the official release APKs are signed with.
+      - name: Build options (sukisu-nova)
+        if: (inputs.variant || 'kernelsu') == 'sukisu-nova'
+        run: echo "KSU_MAKE_ARGS=KSU_VERSION=$((30000 + $(git -C upstream rev-list --count HEAD) + 996))" >> "$GITHUB_ENV"
       - name: Build kernelsu.ko
         run: |
           bash scripts/build-target.sh "${{ matrix.target.id }}" "${{ inputs.variant || 'kernelsu' }}" \
@@ -256,6 +265,18 @@ jobs:
           else
             rustup target add ${{ matrix.triple }} --toolchain "$RUST_TC"
             RUSTFLAGS="" cargo install cross --git https://github.com/cross-rs/cross --rev 66845c1
+          fi
+      # SukiSU Nova v3.0.0's ksud does not compile for PC hosts (main.rs declares the Android-only
+      # `feature` module for every target); gate it as upstream main does (SukiSU-Nova f41bb62a).
+      - name: Host build fix (sukisu-nova)
+        if: (inputs.variant || 'kernelsu') == 'sukisu-nova' && matrix.triple != 'x86_64-linux-android'
+        run: |
+          f=userspace/ksud/src/main.rs
+          if grep -B1 -x 'mod feature;' "$f" | grep -q 'target_os = "android"'; then
+            echo "already gated"
+          else
+            sed -i 's/^mod feature;$/#[cfg(target_os = "android")]\nmod feature;/' "$f"
+            grep -B1 -x 'mod feature;' "$f"
           fi
       - name: Assemble LKM bootstrap
         if: matrix.triple != 'x86_64-linux-android' || startsWith(inputs.variant || 'kernelsu', 'kernelsu-next')
