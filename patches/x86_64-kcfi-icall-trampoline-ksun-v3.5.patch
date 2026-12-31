@@ -1,6 +1,7 @@
 KernelSU-Next v3.5.0+: route the unchecked indirect calls of the __nocfi functions through the KSU_ICALL
-trampoline (kernel/infra/icall.h), as x86_64-kcfi-icall-trampoline-ksun.patch does for v3.4.x, plus the
-batched kallsyms lookups v3.5.0 added to infra/symbol_resolver.c. Listed before the v3.4.x patch, which is
+trampoline (kernel/infra/icall.h), as x86_64-kcfi-icall-trampoline-ksun.patch does for v3.4.x, plus what
+v3.5.0 added: the SELinux setxattr hook, the batched kallsyms lookups in infra/symbol_resolver.c and the
+do_syscall_64 fallback (my_do_syscall_64, now built on 6.6 too). Listed before the v3.4.x patch, which is
 then skipped (the tree has the trampoline).
 
 Skip-Unless: kernel/infra/symbol_resolver.c ksu_batch_lookup_indexed
@@ -160,7 +161,7 @@ index 16e266de..ab43ac99 100644
      if (ret < 0)
          return ret;
 diff --git a/kernel/hook/x86_64/syscall_hook.c b/kernel/hook/x86_64/syscall_hook.c
-index 48529fd8..e4066561 100644
+index 48529fd8..74a3eb7f 100644
 --- a/kernel/hook/x86_64/syscall_hook.c
 +++ b/kernel/hook/x86_64/syscall_hook.c
 @@ -6,6 +6,7 @@
@@ -180,6 +181,24 @@ index 48529fd8..e4066561 100644
      }
  
      return -ENOSYS;
+@@ -251,7 +252,7 @@ static __always_inline bool my_do_syscall_x64(struct pt_regs *regs, int nr)
+ 
+ static void __nocfi my_do_syscall_64(struct pt_regs *regs, int nr)
+ {
+-    nr = syscall_enter_from_user_mode_fn(regs, nr);
++    nr = KSU_ICALL(syscall_enter_from_user_mode_fn, regs, nr);
+     // Pick up the tracepoint's nr rewrite unless the syscall is skipped (-1, e.g. seccomp)
+     if (nr != -1)
+         nr = syscall_get_nr(current, regs);
+@@ -263,7 +264,7 @@ static void __nocfi my_do_syscall_64(struct pt_regs *regs, int nr)
+         regs->ax = -ENOSYS;
+     }
+ 
+-    syscall_exit_to_user_mode_fn(regs);
++    KSU_ICALL(syscall_exit_to_user_mode_fn, regs);
+ }
+ #endif
+ #endif
 diff --git a/kernel/infra/icall.c b/kernel/infra/icall.c
 new file mode 100644
 index 00000000..3769c3e8
