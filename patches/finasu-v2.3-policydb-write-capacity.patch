@@ -1,0 +1,29 @@
+FinaSU v2.3.0+ (and KernelSU after 388134249f): serialize the updated SELinux policy into a buffer that
+is large enough up front. v2.3.0 stopped tracking policydb.len as rules are added and relies on
+policydb_write() returning -EINVAL to grow a short buffer, but before Linux's "selinux: add boundary
+check in put_entry()" (mid-2022) put_entry() does not check, so a short buffer is overrun: the API 33
+r01 image (5.15.41) panics in avtab_write() at the first boot. Kernels with the check keep the retry.
+
+Skip-Unless: kernel/selinux/sepolicy.c previous_written
+
+diff --git a/kernel/selinux/sepolicy.c b/kernel/selinux/sepolicy.c
+index e3bb1b82..be560044 100644
+--- a/kernel/selinux/sepolicy.c
++++ b/kernel/selinux/sepolicy.c
+@@ -1406,7 +1406,15 @@ void ksu_destroy_sepolicy(struct selinux_policy *pol)
+ static int ksu_write_policydb(struct policydb *db, void **buffer, size_t *size)
+ {
+     int ret;
+-    size_t len = db->len + (size_t)db->p_types.nprim * (sizeof(u32) + sizeof(u64));
++    /*
++     * Kernels without the put_entry() boundary check (Linux before mid-2022, e.g. 5.15.41) write
++     * past a short buffer instead of returning -EINVAL, so start from an upper bound: db->len is
++     * no longer kept up to date, so allow for every AV table item again (the largest item is an
++     * xperms one: four u16 keys, specified, driver and eight u32 perms) plus slack for the types,
++     * attributes and file transitions the rules add.
++     */
++    size_t len = db->len + (size_t)db->p_types.nprim * (sizeof(u32) + sizeof(u64)) +
++                 (size_t)db->te_avtab.nel * (4 * sizeof(u16) + 2 * sizeof(u8) + 8 * sizeof(u32)) + SZ_1M;
+     size_t previous_written = 0;
+     struct policy_file fp;
+ 
