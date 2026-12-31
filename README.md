@@ -269,7 +269,7 @@ same command, and grant root from the manager as usual. On Windows,
 go. To keep root without `-ramdisk`, patch the SDK ramdisk in place instead
 (see [Alternative](#alternative-patch-the-sdk-ramdisk-in-place)).
 
-Tested: `finasu-v2.2.2` passes the [boot test](#boot-test) on every target (boot, root, the official
+Tested: `finasu-v2.3.0` passes the [boot test](#boot-test) on every target (boot, root, the official
 manager installs `ksud`), the 16 KB images included, also when patched on Windows. By hand, `finasu-v1.5.0` rooted an API 37.0
 Pixel 7 AVD with the FinaSU manager recognising the module.
 
@@ -298,6 +298,15 @@ Notes:
   which FinaSU v1.5.x boot-loops on 16 KB page-size images (API 37.1, 37.2). FinaSU v1.6.0 and later
   fix this in their own Kbuild, so the patch's `Skip-If:` header skips it there; CI checks the runner
   is 16 KB aligned either way.
+- Every target also lists
+  [`finasu-v2.3-policydb-write-capacity.patch`](patches/finasu-v2.3-policydb-write-capacity.patch)
+  (applied from v2.3.0 on). FinaSU v2.3.0 (like KernelSU `main` after
+  [388134249f](https://github.com/tiann/KernelSU/commit/388134249f2d48c55478b9531755d6c87ce60047))
+  serialises the SELinux policy after adding its rules and grows the buffer when `policydb_write()`
+  returns `-EINVAL`. Kernels from before Linux's `put_entry()` boundary check (mid-2022) never
+  return it and overrun the buffer instead: unpatched, the API 33 r01 image (5.15.41,
+  `a13-api33-ext4-5.15`) panics in `avtab_write()` at the first boot. The patch starts from a buffer
+  that is large enough.
 - FinaSU's SUSFS and other hiding features are kernel-capability-gated and share the x86_64
   syscall-hook limitations described above for the older AVD kernels (A13/A14) and the 16 KB images.
 
@@ -500,8 +509,8 @@ release's `ksud.exe` exactly as on a Windows PC, and the Linux job boots that ra
 limitation would be reported as *known* instead of failing; none is left. Releases'
 scripts can be refreshed without a rebuild with **Update release scripts** (`update-release-scripts.yml`).
 
-Last run (2026-12-28, the published releases `kernelsu-v3.3.2`, `kernelsu-next-v3.4.2`,
-`kernelsu-next-susfs-v3.4.2-111-g4d58e755`, `finasu-v2.2.2`, `bakasu-v1.0.0`, `sukisu-nova-v3.0.0`): **60 of 60 combinations pass** every check that
+Last run (2026-12-31, the published releases `kernelsu-v3.3.2`, `kernelsu-next-v3.5.0`,
+`kernelsu-next-susfs-v3.4.2-111-g4d58e755`, `finasu-v2.3.0`, `bakasu-v1.0.0`, `sukisu-nova-v3.0.0`): **60 of 60 combinations pass** every check that
 applies, and so does every variant patched on Windows (`host: windows`, API 37.0 and 37.1).
 
 | Target | `kernelsu` | `kernelsu-next` | `kernelsu-next-susfs` | `finasu` | `bakasu` | `sukisu-nova` |
