@@ -1,7 +1,7 @@
 name: Release AVD LKMs
 
 # Publishes one GitHub Release per upstream version: tag "<variant>-<version>",
-# e.g. kernelsu-v3.3.2 or kernelsu-next-v3.4.2. avd-ksu.py consumes these releases.
+# e.g. kernelsu-v3.3.2 or kernelsu-next-v3.5.0. avd-ksu.py consumes these releases.
 # kernelsu-next-susfs is a preview built from a branch of a KernelSU-Next fork: the repository
 # variable SUSFS_FORK (owner/repo), default leemikepop/KernelSU-Next. Its version is
 # `git describe` of that commit (e.g. v3.4.2-110-g2eed7e95) and its release is always a prerelease.
@@ -15,7 +15,7 @@ on:
         options: [kernelsu, kernelsu-next, kernelsu-next-susfs, finasu, bakasu, sukisu-nova]
         default: kernelsu
       version:
-        description: Upstream release tag (vX.Y.Z or vX.Y.Z-rcN, e.g. v2.2.2 for finasu, v3.0.0 for sukisu-nova); for kernelsu-next-susfs the fork branch or commit (e.g. susfs-x64-avd); for bakasu a tag or a branch/commit (e.g. main)
+        description: Upstream release tag (vX.Y.Z or vX.Y.Z-rcN, e.g. v2.3.0 for finasu, v3.0.0 for sukisu-nova); for kernelsu-next-susfs the fork branch or commit (e.g. susfs-x64-avd); for bakasu a tag or a branch/commit (e.g. main)
         required: true
       prerelease:
         type: boolean

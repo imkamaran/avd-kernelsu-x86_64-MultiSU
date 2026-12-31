@@ -193,6 +193,8 @@ case $VARIANT in
 esac
 apks=$(find "$OUT/mgr" -name '*.apk' | grep -vi debug | sort || true)
 [ -n "$apks" ] || fail manager "no manager APK in the $VARIANT $VER release"
+# KernelSU-Next 3.5+ also ships a "-spoofed" manager build (randomised package name): test the plain one.
+plain=$(grep -vi spoof <<<"$apks" || true); [ -n "$plain" ] && apks=$plain
 apk=$(grep -E 'x86_64|universal' <<<"$apks" | head -1 || true)
 [ -n "$apk" ] || apk=$(head -1 <<<"$apks")
 echo "manager APK: $(basename "$apk") (of: $(xargs -n1 basename <<<"$apks" | tr '\n' ' '))" | tee -a "$OUT/checks.log"

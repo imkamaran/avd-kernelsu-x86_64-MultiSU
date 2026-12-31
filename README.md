@@ -90,8 +90,8 @@ python avd-ksu.py list                                   # AVDs, kernels, ramdis
 
 # KernelSU (latest release) / KernelSU-Next / FinaSU (pinned versions)
 python avd-ksu.py patch --avd API35-GAPPS --out ksu-API35.img
-python avd-ksu.py patch --avd API35-GAPPS --variant kernelsu-next --version v3.4.2 --out ksun-API35.img
-python avd-ksu.py patch --avd API35-GAPPS --variant finasu --version v2.2.2 --out fina-API35.img
+python avd-ksu.py patch --avd API35-GAPPS --variant kernelsu-next --version v3.5.0 --out ksun-API35.img
+python avd-ksu.py patch --avd API35-GAPPS --variant finasu --version v2.3.0 --out fina-API35.img
 
 # boot with it (cold boot; a Quick Boot snapshot would restore the old state)
 emulator -avd API35-GAPPS -ramdisk ksu-API35.img -no-snapshot-load
@@ -178,7 +178,7 @@ Double-click it (it lists your AVDs and asks which one; `finasu`, newest release
 variant and version:
 
 ```bat
-check-root.bat Pixel_7 finasu v2.2.2
+check-root.bat Pixel_7 finasu v2.3.0
 ```
 
 It needs Python on `PATH`, `avd-ksu.py` next to it (or one folder up, as in a clone of this
@@ -258,11 +258,11 @@ host binaries). So `finasu` is a first-class variant here: per-AVD modules plus 
 with `avd-ksu.py` exactly like the others.
 
 ```sh
-python avd-ksu.py patch --avd API35-GAPPS --variant finasu --version v2.2.2 --out fina-API35.img
+python avd-ksu.py patch --avd API35-GAPPS --variant finasu --version v2.3.0 --out fina-API35.img
 emulator -avd API35-GAPPS -ramdisk fina-API35.img -no-snapshot-load
 ```
 
-Then install and open the **FinaSU manager APK of the same version** (`v2.2.2`) from FinaSU's
+Then install and open the **FinaSU manager APK of the same version** (`v2.3.0`) from FinaSU's
 [releases](https://github.com/LyraVoid/FinaSU/releases), close the emulator and start it again with the
 same command, and grant root from the manager as usual. On Windows,
 [`scripts/check-root.bat`](#windows-check-rootbat) does the patch, the cold boot and the checks in one
@@ -390,7 +390,7 @@ patched on Windows.
 ## Releases
 
 Each release corresponds to one upstream version and is tagged `<variant>-<version>`, e.g.
-`kernelsu-v3.3.2`, `kernelsu-next-v3.4.2`, `finasu-v2.2.2`, `bakasu-v1.0.0`, `sukisu-nova-v3.0.0`. Assets:
+`kernelsu-v3.3.2`, `kernelsu-next-v3.5.0`, `finasu-v2.3.0`, `bakasu-v1.0.0`, `sukisu-nova-v3.0.0`. Assets:
 
 | Asset | Content |
 | :--- | :--- |
@@ -460,8 +460,9 @@ not in that version).
   code before the call to the original `execve`. The patch routes every unchecked call through one
   `noinline __nocfi` trampoline, `ksu_icall8()`, whose call has fixed bytes in front of it. Proposed
   upstream as [tiann/KernelSU#4061](https://github.com/tiann/KernelSU/pull/4061); the file here is
-  that port for KernelSU v3.3.2. KernelSU-Next v3.4.2 uses
-  `x86_64-kcfi-icall-trampoline-ksun.patch`, the same change for its older source layout.
+  that port for KernelSU v3.3.2. KernelSU-Next uses `x86_64-kcfi-icall-trampoline-ksun-v3.5.patch`
+  (v3.5.0+, which adds the SELinux `setxattr` hook and batched kallsyms lookups) or
+  `x86_64-kcfi-icall-trampoline-ksun.patch` (v3.4.x), the same change for its source layout.
 - `finasu-x86_64-kcfi-icall-trampoline.patch` (`finasu` on A15, A16, A17; not upstream yet): the same
   `ksu_icall8()` trampoline for FinaSU, whose kernel tree is laid out differently. It routes FinaSU's
   23 unchecked calls through it: the syscall-table chaining in `hook/syscall_event_bridge.c` and the

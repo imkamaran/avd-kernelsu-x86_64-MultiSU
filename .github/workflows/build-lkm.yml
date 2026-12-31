@@ -12,10 +12,10 @@ on:
         options: [kernelsu, kernelsu-next, kernelsu-next-susfs, finasu, bakasu, sukisu-nova]
         default: kernelsu
       ref:
-        # No default: each project uses its own tags (kernelsu v3.3.2, kernelsu-next v3.4.2,
-        # finasu v2.2.2, bakasu v1.0.0, sukisu-nova v3.0.0). kernelsu-next-susfs builds a branch of the KernelSU-Next fork in the
+        # No default: each project uses its own tags (kernelsu v3.3.2, kernelsu-next v3.5.0,
+        # finasu v2.3.0, bakasu v1.0.0, sukisu-nova v3.0.0). kernelsu-next-susfs builds a branch of the KernelSU-Next fork in the
         # SUSFS_FORK repository variable, default leemikepop/KernelSU-Next (e.g. susfs-x64-avd).
-        description: Upstream tag, branch or commit (e.g. v3.3.2 for kernelsu, v3.4.2 for kernelsu-next, v2.2.2 for finasu, v1.0.0 for bakasu, v3.0.0 for sukisu-nova, susfs-x64-avd for kernelsu-next-susfs)
+        description: Upstream tag, branch or commit (e.g. v3.3.2 for kernelsu, v3.5.0 for kernelsu-next, v2.3.0 for finasu, v1.0.0 for bakasu, v3.0.0 for sukisu-nova, susfs-x64-avd for kernelsu-next-susfs)
         required: true
       target:
         description: Target id from avd-targets.json, or "all"

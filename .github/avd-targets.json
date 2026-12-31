@@ -100,7 +100,7 @@
           "x86_64-kcfi-icall-trampoline.patch"
         ],
         "kernelsu-next": [
-          "x86_64-kcfi-icall-trampoline-ksun.patch"
+          "x86_64-kcfi-icall-trampoline-ksun-v3.5.patch", "x86_64-kcfi-icall-trampoline-ksun.patch"
         ],
         "kernelsu-next-susfs": [],
         "finasu": [
@@ -135,7 +135,7 @@
           "x86_64-kcfi-icall-trampoline.patch"
         ],
         "kernelsu-next": [
-          "x86_64-kcfi-icall-trampoline-ksun.patch"
+          "x86_64-kcfi-icall-trampoline-ksun-v3.5.patch", "x86_64-kcfi-icall-trampoline-ksun.patch"
         ],
         "kernelsu-next-susfs": [],
         "finasu": [
@@ -170,7 +170,7 @@
           "x86_64-kcfi-icall-trampoline.patch"
         ],
         "kernelsu-next": [
-          "x86_64-kcfi-icall-trampoline-ksun.patch"
+          "x86_64-kcfi-icall-trampoline-ksun-v3.5.patch", "x86_64-kcfi-icall-trampoline-ksun.patch"
         ],
         "kernelsu-next-susfs": [],
         "finasu": [
@@ -205,7 +205,7 @@
           "x86_64-kcfi-icall-trampoline.patch"
         ],
         "kernelsu-next": [
-          "x86_64-kcfi-icall-trampoline-ksun.patch"
+          "x86_64-kcfi-icall-trampoline-ksun-v3.5.patch", "x86_64-kcfi-icall-trampoline-ksun.patch"
         ],
         "kernelsu-next-susfs": [],
         "finasu": [
@@ -240,7 +240,7 @@
           "x86_64-kcfi-icall-trampoline.patch"
         ],
         "kernelsu-next": [
-          "x86_64-kcfi-icall-trampoline-ksun.patch"
+          "x86_64-kcfi-icall-trampoline-ksun-v3.5.patch", "x86_64-kcfi-icall-trampoline-ksun.patch"
         ],
         "kernelsu-next-susfs": [],
         "finasu": [
@@ -275,7 +275,7 @@
           "x86_64-kcfi-icall-trampoline.patch"
         ],
         "kernelsu-next": [
-          "x86_64-kcfi-icall-trampoline-ksun.patch"
+          "x86_64-kcfi-icall-trampoline-ksun-v3.5.patch", "x86_64-kcfi-icall-trampoline-ksun.patch"
         ],
         "kernelsu-next-susfs": [],
         "finasu": [
@@ -310,7 +310,7 @@
           "x86_64-kcfi-icall-trampoline.patch"
         ],
         "kernelsu-next": [
-          "x86_64-kcfi-icall-trampoline-ksun.patch"
+          "x86_64-kcfi-icall-trampoline-ksun-v3.5.patch", "x86_64-kcfi-icall-trampoline-ksun.patch"
         ],
         "kernelsu-next-susfs": [],
         "finasu": [

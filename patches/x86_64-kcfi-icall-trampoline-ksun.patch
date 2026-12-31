@@ -1,3 +1,9 @@
+KernelSU-Next v3.4.x: route the unchecked indirect calls of the __nocfi functions through the KSU_ICALL
+trampoline (kernel/infra/icall.h). Skipped when the tree already has the trampoline (applied by
+x86_64-kcfi-icall-trampoline-ksun-v3.5.patch, listed before this one).
+
+Skip-If: kernel/infra/icall.c ksu_icall8
+
 diff --git a/kernel/Kbuild b/kernel/Kbuild
 index 6c92a013..51ac0af4 100644
 --- a/kernel/Kbuild
