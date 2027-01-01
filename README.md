@@ -91,7 +91,7 @@ python avd-ksu.py list                                   # AVDs, kernels, ramdis
 # KernelSU (latest release) / KernelSU-Next / FinaSU (pinned versions)
 python avd-ksu.py patch --avd API35-GAPPS --out ksu-API35.img
 python avd-ksu.py patch --avd API35-GAPPS --variant kernelsu-next --version v3.5.0 --out ksun-API35.img
-python avd-ksu.py patch --avd API35-GAPPS --variant finasu --version v2.3.0 --out fina-API35.img
+python avd-ksu.py patch --avd API35-GAPPS --variant finasu --version v2.3.1 --out fina-API35.img
 
 # boot with it (cold boot; a Quick Boot snapshot would restore the old state)
 emulator -avd API35-GAPPS -ramdisk ksu-API35.img -no-snapshot-load
@@ -178,7 +178,7 @@ Double-click it (it lists your AVDs and asks which one; `finasu`, newest release
 variant and version:
 
 ```bat
-check-root.bat Pixel_7 finasu v2.3.0
+check-root.bat Pixel_7 finasu v2.3.1
 ```
 
 It needs Python on `PATH`, `avd-ksu.py` next to it (or one folder up, as in a clone of this
@@ -258,18 +258,18 @@ host binaries). So `finasu` is a first-class variant here: per-AVD modules plus 
 with `avd-ksu.py` exactly like the others.
 
 ```sh
-python avd-ksu.py patch --avd API35-GAPPS --variant finasu --version v2.3.0 --out fina-API35.img
+python avd-ksu.py patch --avd API35-GAPPS --variant finasu --version v2.3.1 --out fina-API35.img
 emulator -avd API35-GAPPS -ramdisk fina-API35.img -no-snapshot-load
 ```
 
-Then install and open the **FinaSU manager APK of the same version** (`v2.3.0`) from FinaSU's
+Then install and open the **FinaSU manager APK of the same version** (`v2.3.1`) from FinaSU's
 [releases](https://github.com/LyraVoid/FinaSU/releases), close the emulator and start it again with the
 same command, and grant root from the manager as usual. On Windows,
 [`scripts/check-root.bat`](#windows-check-rootbat) does the patch, the cold boot and the checks in one
 go. To keep root without `-ramdisk`, patch the SDK ramdisk in place instead
 (see [Alternative](#alternative-patch-the-sdk-ramdisk-in-place)).
 
-Tested: `finasu-v2.3.0` passes the [boot test](#boot-test) on every target (boot, root, the official
+Tested: `finasu-v2.3.1` passes the [boot test](#boot-test) on every target (boot, root, the official
 manager installs `ksud`), the 16 KB images included, also when patched on Windows. By hand, `finasu-v1.5.0` rooted an API 37.0
 Pixel 7 AVD with the FinaSU manager recognising the module.
 
@@ -291,7 +291,9 @@ Notes:
   call sites FinaSU v1.6 and v1.8 added (each skipped on older versions by its `Skip-Unless:` header).
   FinaSU 2.x reorganised those files and added path hiding, so it gets
   [`finasu-v2-x86_64-kcfi-icall-trampoline.patch`](patches/finasu-v2-x86_64-kcfi-icall-trampoline.patch)
-  (34 call sites) instead; the `Skip-If:` / `Skip-Unless:` headers pick the 1.x or the 2.x set. The KernelSU
+  (34 call sites) instead, and from v2.3.1, which moved the original-syscall call into `ksu_invoke_syscall()`,
+  [`finasu-v2.3.1-x86_64-kcfi-icall-trampoline.patch`](patches/finasu-v2.3.1-x86_64-kcfi-icall-trampoline.patch);
+  the `Skip-If:` / `Skip-Unless:` headers pick the 1.x, 2.x or 2.3.1+ set. The KernelSU
   patches in [`patches/`](patches/) target code paths FinaSU has restructured, so they are not used.
   Every target also lists
   [`finasu-preinit-runner-16k-pages.patch`](patches/finasu-preinit-runner-16k-pages.patch), without
@@ -399,7 +401,7 @@ patched on Windows.
 ## Releases
 
 Each release corresponds to one upstream version and is tagged `<variant>-<version>`, e.g.
-`kernelsu-v3.3.2`, `kernelsu-next-v3.5.0`, `finasu-v2.3.0`, `bakasu-v1.0.0`, `sukisu-nova-v3.0.0`. Assets:
+`kernelsu-v3.3.2`, `kernelsu-next-v3.5.0`, `finasu-v2.3.1`, `bakasu-v1.0.0`, `sukisu-nova-v3.0.0`. Assets:
 
 | Asset | Content |
 | :--- | :--- |
@@ -509,7 +511,7 @@ not in that version).
   x86_64 dispatcher, the netisolate wrappers, the kallsyms iterators in `infra/symbol_resolver.c`,
   the SELinux hide hooks, and the NoMount mount-view filter's saved `show` / `open` ops.
   `finasu-v2-x86_64-kcfi-icall-trampoline.patch` does the same for FinaSU 2.x (34 call sites, its
-  path hiding hooks included).
+  path hiding hooks included), and `finasu-v2.3.1-x86_64-kcfi-icall-trampoline.patch` for v2.3.1 and later.
 - `finasu-preinit-runner-16k-pages.patch` (`finasu`, all targets; not upstream yet): FinaSU embeds a
   small "preinit" runner in `kernelsu.ko` and has init exec it at the switch to second-stage init.
   The runner was linked with the default 4 KB segment alignment, so on 16 KB page-size images
@@ -543,6 +545,7 @@ scripts can be refreshed without a rebuild with **Update release scripts** (`upd
 Last run (2026-12-31, the published releases `kernelsu-v3.3.2`, `kernelsu-next-v3.5.0`,
 `kernelsu-next-susfs-v3.4.2-111-g4d58e755`, `finasu-v2.3.0`, `bakasu-v1.0.0`, `sukisu-nova-v3.0.0`): **60 of 60 combinations pass** every check that
 applies, and so does every variant patched on Windows (`host: windows`, API 37.0 and 37.1).
+`finasu-v2.3.1` (2027-01-01, released by **Update variants**) passes on all 10 targets and on Windows.
 
 | Target | `kernelsu` | `kernelsu-next` | `kernelsu-next-susfs` | `finasu` | `bakasu` | `sukisu-nova` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
