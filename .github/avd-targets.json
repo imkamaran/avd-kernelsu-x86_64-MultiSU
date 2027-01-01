@@ -112,6 +112,7 @@
           "finasu-x86_64-kcfi-icall-v1.6.patch",
           "finasu-x86_64-kcfi-icall-v1.8.patch",
           "finasu-v2-x86_64-kcfi-icall-trampoline.patch",
+          "finasu-v2.3.1-x86_64-kcfi-icall-trampoline.patch",
           "finasu-preinit-runner-16k-pages.patch",
           "finasu-v2.3-policydb-write-capacity.patch"
         ],
@@ -149,6 +150,7 @@
           "finasu-x86_64-kcfi-icall-v1.6.patch",
           "finasu-x86_64-kcfi-icall-v1.8.patch",
           "finasu-v2-x86_64-kcfi-icall-trampoline.patch",
+          "finasu-v2.3.1-x86_64-kcfi-icall-trampoline.patch",
           "finasu-preinit-runner-16k-pages.patch",
           "finasu-v2.3-policydb-write-capacity.patch"
         ],
@@ -186,6 +188,7 @@
           "finasu-x86_64-kcfi-icall-v1.6.patch",
           "finasu-x86_64-kcfi-icall-v1.8.patch",
           "finasu-v2-x86_64-kcfi-icall-trampoline.patch",
+          "finasu-v2.3.1-x86_64-kcfi-icall-trampoline.patch",
           "finasu-preinit-runner-16k-pages.patch",
           "finasu-v2.3-policydb-write-capacity.patch"
         ],
@@ -223,6 +226,7 @@
           "finasu-x86_64-kcfi-icall-v1.6.patch",
           "finasu-x86_64-kcfi-icall-v1.8.patch",
           "finasu-v2-x86_64-kcfi-icall-trampoline.patch",
+          "finasu-v2.3.1-x86_64-kcfi-icall-trampoline.patch",
           "finasu-preinit-runner-16k-pages.patch",
           "finasu-v2.3-policydb-write-capacity.patch"
         ],
@@ -260,6 +264,7 @@
           "finasu-x86_64-kcfi-icall-v1.6.patch",
           "finasu-x86_64-kcfi-icall-v1.8.patch",
           "finasu-v2-x86_64-kcfi-icall-trampoline.patch",
+          "finasu-v2.3.1-x86_64-kcfi-icall-trampoline.patch",
           "finasu-preinit-runner-16k-pages.patch",
           "finasu-v2.3-policydb-write-capacity.patch"
         ],
@@ -297,6 +302,7 @@
           "finasu-x86_64-kcfi-icall-v1.6.patch",
           "finasu-x86_64-kcfi-icall-v1.8.patch",
           "finasu-v2-x86_64-kcfi-icall-trampoline.patch",
+          "finasu-v2.3.1-x86_64-kcfi-icall-trampoline.patch",
           "finasu-preinit-runner-16k-pages.patch",
           "finasu-v2.3-policydb-write-capacity.patch"
         ],
@@ -334,6 +340,7 @@
           "finasu-x86_64-kcfi-icall-v1.6.patch",
           "finasu-x86_64-kcfi-icall-v1.8.patch",
           "finasu-v2-x86_64-kcfi-icall-trampoline.patch",
+          "finasu-v2.3.1-x86_64-kcfi-icall-trampoline.patch",
           "finasu-preinit-runner-16k-pages.patch",
           "finasu-v2.3-policydb-write-capacity.patch"
         ],

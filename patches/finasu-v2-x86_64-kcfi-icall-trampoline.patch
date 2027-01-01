@@ -1,9 +1,11 @@
 FinaSU 2.x: kCFI-safe calls (KSU_ICALL trampoline, see kernel/infra/icall.h) for the unchecked
 indirect calls of the __nocfi functions, 34 call sites, including 2.x's path hiding. Replaces the 1.x
-patches (finasu-x86_64-kcfi-icall-trampoline/-v1.6/-v1.8), which skip themselves on 2.x.
+patches (finasu-x86_64-kcfi-icall-trampoline/-v1.6/-v1.8), which skip themselves on 2.x. v2.3.1+ uses
+finasu-v2.3.1-x86_64-kcfi-icall-trampoline.patch instead.
 Generated against LyraVoid/FinaSU v2.2.1.
 
 Skip-Unless: kernel/feature/path_hide.c ph_inode_permission
+Skip-If: kernel/hook/syscall_hook.h ksu_invoke_syscall
 
 diff --git a/kernel/Kbuild b/kernel/Kbuild
 index 2d2a049..a6150a7 100644
