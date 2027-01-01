@@ -1,0 +1,171 @@
+name: Update variants
+
+# Checks every variant's upstream for a newer release and, for each one this repository has not
+# released yet: builds and publishes it (as a prerelease), boot-tests it on every AVD target and
+# patched on Windows, and promotes it to a regular release once the tests pass (update-variant.yml).
+#
+#   upstream                      what counts as "newest"
+#   kernelsu      tiann/KernelSU               newest release tagged vX.Y.Z
+#   kernelsu-next KernelSU-Next/KernelSU-Next  (with "release candidates": also vX.Y.Z-rcN
+#   finasu        LyraVoid/FinaSU               releases marked as pre-releases upstream)
+#   bakasu        Baka-SU/BakaSU
+#   sukisu-nova   SukiSU-Nova/SukiSU-Nova
+#   kernelsu-next-susfs  the head of the SUSFS_BRANCH branch (default susfs-x64-avd) of the
+#                 SUSFS_FORK repository (default leemikepop/KernelSU-Next), as `git describe`
+#
+# A new upstream version can need a new patch (e.g. for the kCFI check on the 6.x kernels). Its
+# build then fails and nothing is published; a release whose boot test fails stays a prerelease
+# and the next run tests it again instead of rebuilding it (unless "rebuild" is set).
+# GitHub's macOS runners are sometimes unavailable ("job was not acquired"): use "Re-run failed
+# jobs" on the run; the release is published and tested once the macOS ksud builds succeed.
+on:
+  workflow_dispatch:
+    inputs:
+      variants:
+        description: Variants to update, space-separated, or "all"
+        default: all
+      release_candidates:
+        description: Also take upstream release candidates (vX.Y.Z-rcN pre-releases)
+        type: boolean
+        default: false
+      rebuild:
+        description: Rebuild and re-test releases that already exist (recreates them)
+        type: boolean
+        default: false
+      windows:
+        description: Also boot-test the API 37.0 / 37.1 targets patched on Windows
+        type: boolean
+        default: true
+      dry_run:
+        description: Only report what is new, change nothing
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-variants
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.c.outputs.matrix }}
+      count: ${{ steps.c.outputs.count }}
+    steps:
+      - id: c
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VARIANTS: ${{ inputs.variants }}
+          RC: ${{ inputs.release_candidates }}
+          REBUILD: ${{ inputs.rebuild }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          FORK: ${{ vars.SUSFS_FORK || 'leemikepop/KernelSU-Next' }}
+          BRANCH: ${{ vars.SUSFS_BRANCH || 'susfs-x64-avd' }}
+        run: |
+          set -euo pipefail
+          all="kernelsu kernelsu-next finasu bakasu sukisu-nova kernelsu-next-susfs"
+          want=$VARIANTS; [ -z "${want// }" ] || [ "$want" = all ] && want=$all
+          pat='^v[0-9]+\.[0-9]+\.[0-9]+$'; [ "$RC" = true ] && pat='^v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$'
+          entries='[]'
+          {
+            echo "### Variants"
+            echo
+            echo "| Variant | Upstream | Release here | Action |"
+            echo "| :--- | :--- | :--- | :--- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for v in $want; do
+            case $v in
+              kernelsu) up=tiann/KernelSU ;;
+              kernelsu-next) up=KernelSU-Next/KernelSU-Next ;;
+              finasu) up=LyraVoid/FinaSU ;;
+              bakasu) up=Baka-SU/BakaSU ;;
+              sukisu-nova) up=SukiSU-Nova/SukiSU-Nova ;;
+              kernelsu-next-susfs) up=$FORK ;;
+              *) echo "::error::unknown variant '$v' (one of: $all)"; exit 1 ;;
+            esac
+            if [ "$v" = kernelsu-next-susfs ]; then
+              # Same version as release-lkm.yml computes: `git describe` against upstream's tags.
+              rm -rf fork
+              git clone -q --filter=blob:none --no-checkout --single-branch -b "$BRANCH" "https://github.com/$FORK" fork
+              git -C fork fetch -q --filter=blob:none --tags https://github.com/KernelSU-Next/KernelSU-Next
+              ref=$(git -C fork rev-parse HEAD)
+              ver=v$(git -C fork describe --tags --always HEAD | sed 's/^v//')
+              src="[$FORK@${ref:0:8}](https://github.com/$FORK/commit/$ref) ($BRANCH)"
+            else
+              ver=$(gh api "repos/$up/releases?per_page=50" | jq -r --arg pat "$pat" --argjson rc "$RC" \
+                '[.[] | select((.draft | not) and ((.prerelease | not) or $rc)) | .tag_name | select(test($pat))] | first // empty')
+              if [ -z "$ver" ]; then
+                echo "::warning::$v: no release in $up matches $pat"
+                echo "| \`$v\` | – | – | no upstream release found |" >> "$GITHUB_STEP_SUMMARY"
+                continue
+              fi
+              ref=$ver
+              src="[$up $ver](https://github.com/$up/releases/tag/$ver)"
+            fi
+            tag=$v-$ver
+            # The SUSFS preview, release candidates and branch builds are always prereleases.
+            final_pre=false
+            [ "$v" = kernelsu-next-susfs ] || [[ "$ver" == *-rc* ]] || [[ "$ver" == *-g* ]] && final_pre=true
+            if st=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq 'if .prerelease then "prerelease" else "release" end' 2>/dev/null); then :; else st=none; fi
+            build=false; recreate=false; go=true
+            if [ "$st" = none ]; then build=true; action="new: release and test"
+            elif [ "$REBUILD" = true ]; then build=true; recreate=true; action="rebuild and test"
+            elif [ "$st" = prerelease ] && [ "$final_pre" = false ]; then action="untested prerelease: test and promote"
+            else go=false; action="up to date"
+            fi
+            here=$([ "$st" = none ] && echo "–" || echo "[\`$tag\`](https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag) ($st)")
+            [ "$DRY_RUN" = true ] && [ "$go" = true ] && action="$action (dry run: skipped)"
+            echo "| \`$v\` | $src | $here | $action |" >> "$GITHUB_STEP_SUMMARY"
+            echo "$v: upstream $ver, $tag: $st -> $action"
+            if [ "$go" = true ] && [ "$DRY_RUN" != true ]; then
+              entries=$(jq -c --arg v "$v" --arg r "$ref" --arg ver "$ver" --argjson b "$build" --argjson rc "$recreate" --argjson fp "$final_pre" \
+                '. + [{variant: $v, ref: $r, version: $ver, build: $b, recreate: $rc, final_prerelease: $fp}]' <<<"$entries")
+            fi
+          done
+          echo "matrix=$(jq -c '{include: .}' <<<"$entries")" >> "$GITHUB_OUTPUT"
+          echo "count=$(jq length <<<"$entries")" >> "$GITHUB_OUTPUT"
+          jq . <<<"$entries"
+
+  update:
+    needs: check
+    if: needs.check.outputs.count != '0'
+    name: ${{ matrix.variant }} ${{ matrix.version }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.check.outputs.matrix) }}
+    uses: ./.github/workflows/update-variant.yml
+    with:
+      variant: ${{ matrix.variant }}
+      ref: ${{ matrix.ref }}
+      version: ${{ matrix.version }}
+      build: ${{ matrix.build }}
+      recreate: ${{ matrix.recreate }}
+      final_prerelease: ${{ matrix.final_prerelease }}
+      windows_targets: ${{ inputs.windows && 'a17-api37.0-6.12,a17-api37.1-6.12' || '' }}
+
+  summary:
+    needs: [check, update]
+    if: ${{ !cancelled() && needs.check.outputs.count != '0' }}
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          MATRIX: ${{ needs.check.outputs.matrix }}
+        run: |
+          {
+            echo "### Result"
+            echo
+            echo "| Release | State |"
+            echo "| :--- | :--- |"
+            jq -r '.include[] | "\(.variant)-\(.version) \(.final_prerelease)"' <<<"$MATRIX" | while read -r tag fp; do
+              if st=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq 'if .prerelease then "prerelease" else "release" end' 2>/dev/null); then
+                if [ "$st" = release ]; then s="✅ released and boot-tested"
+                elif [ "$fp" = true ]; then s="published as a prerelease (see the boot test above)"
+                else s="⚠️ prerelease: the boot test did not pass, see above"; fi
+              else s="❌ not published: the build failed, see above"; fi
+              echo "| [\`$tag\`](https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag) | $s |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

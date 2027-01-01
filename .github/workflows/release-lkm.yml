@@ -24,6 +24,21 @@ on:
         description: Delete an existing release of this tag (and the tag) and create it again at this commit
         type: boolean
         default: false
+  # Called by update-variants.yml (via update-variant.yml) with the same inputs.
+  workflow_call:
+    inputs:
+      variant:
+        type: string
+        required: true
+      version:
+        type: string
+        required: true
+      prerelease:
+        type: boolean
+        default: false
+      recreate:
+        type: boolean
+        default: false
 
 permissions:
   contents: write

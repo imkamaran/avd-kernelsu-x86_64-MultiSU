@@ -1,0 +1,90 @@
+name: Update one variant
+
+# One variant's pipeline for update-variants.yml: build and publish the release as a prerelease,
+# boot-test it on every target (and patched on Windows), then promote it to a regular release.
+# A release whose boot test fails stays a prerelease, so avd-ksu.py (which picks the newest
+# regular release by default) keeps using the previous one.
+on:
+  workflow_call:
+    inputs:
+      variant:
+        type: string
+        required: true
+      ref:
+        description: What release-lkm.yml builds (upstream tag, or the commit for branch builds)
+        type: string
+        required: true
+      version:
+        description: The release's version, i.e. its tag without "<variant>-"
+        type: string
+        required: true
+      build:
+        description: Build and publish the release (false = it exists, only test and promote it)
+        type: boolean
+        default: true
+      recreate:
+        type: boolean
+        default: false
+      final_prerelease:
+        description: The release stays a prerelease (SUSFS preview, release candidates, branch builds)
+        type: boolean
+        default: false
+      windows_targets:
+        description: Targets to boot-test patched on Windows (empty = skip)
+        type: string
+        default: a17-api37.0-6.12,a17-api37.1-6.12
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: inputs.build
+    uses: ./.github/workflows/release-lkm.yml
+    with:
+      variant: ${{ inputs.variant }}
+      version: ${{ inputs.ref }}
+      prerelease: true
+      recreate: ${{ inputs.recreate }}
+
+  boot-linux:
+    needs: release
+    if: ${{ !cancelled() && (needs.release.result == 'success' || needs.release.result == 'skipped') }}
+    uses: ./.github/workflows/boot-test.yml
+    with:
+      variant: ${{ inputs.variant }}
+      version: ${{ inputs.version }}
+      target: all
+      host: linux
+
+  boot-windows:
+    needs: release
+    if: ${{ !cancelled() && inputs.windows_targets != '' && (needs.release.result == 'success' || needs.release.result == 'skipped') }}
+    uses: ./.github/workflows/boot-test.yml
+    with:
+      variant: ${{ inputs.variant }}
+      version: ${{ inputs.version }}
+      target: ${{ inputs.windows_targets }}
+      host: windows
+
+  promote:
+    needs: [release, boot-linux, boot-windows]
+    if: >-
+      ${{ !cancelled()
+      && (needs.release.result == 'success' || needs.release.result == 'skipped')
+      && needs.boot-linux.result == 'success'
+      && (needs.boot-windows.result == 'success' || needs.boot-windows.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.variant }}-${{ inputs.version }}
+          FINAL_PRERELEASE: ${{ inputs.final_prerelease }}
+        run: |
+          if [ "$FINAL_PRERELEASE" = true ]; then
+            echo "$TAG passed the boot test; it stays a prerelease (preview, release candidate or branch build)."
+          else
+            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --prerelease=false
+            echo "$TAG passed the boot test and is now a regular release."
+          fi
+          echo "- \`$TAG\`: boot test passed$([ "$FINAL_PRERELEASE" = true ] || echo ', promoted to a regular release')" >> "$GITHUB_STEP_SUMMARY"

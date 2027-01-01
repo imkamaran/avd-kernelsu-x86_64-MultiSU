@@ -423,6 +423,37 @@ KernelSU host tools come from the upstream release; KernelSU-Next and FinaSU do 
   for a published tag replaces its assets and notes in place; with **recreate** it deletes the release
   and tag first and publishes it fresh at the current commit (same tag and file names).
 - **Boot test** (`boot-test.yml`): boots published releases on real AVDs, see [below](#boot-test).
+- **Update variants** (`update-variants.yml`): the one to run when upstream projects release. See
+  [below](#update-variants).
+- **Update release scripts** (`update-release-scripts.yml`): replaces `avd-ksu.py` / `check-root.bat`
+  on published releases without rebuilding them.
+
+### Update variants
+
+**Actions → Update variants → Run workflow** checks every variant's upstream for its newest release
+(`vX.Y.Z` tags; the SUSFS preview follows the head of its fork branch) and, for each one this
+repository has not released yet:
+
+1. builds and publishes `<variant>-<version>` as a **prerelease** (Release AVD LKMs);
+2. boot-tests it on every target, and patched on Windows on API 37.0 / 37.1 (Boot test);
+3. if every test passes, turns it into a **regular release**, which `avd-ksu.py` then uses by default.
+
+The run's summary lists each variant as *up to date*, *new* or *untested prerelease*, and the result.
+Options: **variants** (e.g. `finasu kernelsu-next`, default `all`), **release_candidates** (also
+take upstream `-rcN` pre-releases, published as prereleases), **rebuild** (recreate existing releases
+and test them again), **windows** (the Windows patch test) and **dry_run** (only report).
+
+If something goes wrong, nothing broken reaches users:
+
+- **Build failure** (typically a new upstream version needs a new or updated patch, e.g. for the kCFI check
+  on the 6.x kernels): nothing is published.
+- **Boot test failure**: the release stays a prerelease, so `avd-ksu.py` keeps using the previous
+  version. The next run tests it again (after a fix to this repository, use **rebuild**).
+- **macOS ksud jobs "not acquired"** (GitHub runner capacity): use **Re-run failed jobs** on the run; publishing
+  and testing continue once they succeed.
+
+The SUSFS fork and branch can be changed with the repository variables `SUSFS_FORK` and
+`SUSFS_BRANCH`. The README's results table is not updated by the workflow.
 
 Per target, CI:
 

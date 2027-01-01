@@ -22,6 +22,21 @@ on:
         type: choice
         options: [linux, windows]
         default: linux
+  # Called by update-variant.yml to test a new release before it is promoted.
+  workflow_call:
+    inputs:
+      variant:
+        type: string
+        default: all
+      version:
+        type: string
+        default: ''
+      target:
+        type: string
+        default: all
+      host:
+        type: string
+        default: linux
 
 permissions:
   contents: read
@@ -29,6 +44,8 @@ permissions:
 jobs:
   images:
     name: official system images vs targets
+    # Only when run on its own (a caller's run has the caller's workflow name).
+    if: github.workflow == 'Boot test'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
